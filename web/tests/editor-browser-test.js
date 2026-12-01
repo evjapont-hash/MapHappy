@@ -393,6 +393,26 @@ try {
     expect('scrolling over the track names scrolls down', tv.vy > 0);
     tv.heights.clear(); tv.saveHeights(); tv.vy = 0; }
 
+  // ---- several surfaces on the stage: Shift-click, box, move together, copy and paste them all
+  { ed.newShow(); const a = ed.selected(); const b = ops.addSurface(ed.show, 'circle', 1), c = ops.addSurface(ed.show, 'triangle', 1);
+    const put = (s, x, y) => { s.out = [{ x, y }, { x: x + 0.15, y }, { x: x + 0.15, y: y + 0.15 }, { x, y: y + 0.15 }]; };
+    put(a, 0.1, 0.1); put(b, 0.4, 0.1); put(c, 0.7, 0.6); ed.commit(); ed.select(a.id); await frames(2);
+    const mid = s => onStage({ x: s.out[0].x + 0.075, y: s.out[0].y + 0.075 }), tap = (pt, extra = {}) => { pointer(overlay, 'pointerdown', pt.x, pt.y, extra); pointer(overlay, 'pointerup', pt.x, pt.y, extra); };
+    tap(mid(b), { shiftKey: true }); await frames(1);
+    expect('Shift-click on the stage adds a surface to the selection', ed.multi.size === 2 && ed.multi.has(a.id) && ed.selected() === b);
+    await drag(overlay, mid(a), { x: mid(a).x + 50, y: mid(a).y + 20 });
+    expect('dragging one of the selected surfaces moves them all', a.out[0].x > 0.11 && near(b.out[0].x - a.out[0].x, 0.3, 1e-6) && near(c.out[0].x, 0.7, 1e-9));
+    tap(mid(b), { shiftKey: true }); await frames(1);
+    expect('Shift-click again takes it out', ed.multi.size === 1 && ed.selected() === a);
+    { const p0 = onStage({ x: 0.3, y: 0.02 }), p1 = onStage({ x: 0.98, y: 0.98 });
+      pointer(overlay, 'pointerdown', p0.x, p0.y, { shiftKey: true }); pointer(overlay, 'pointermove', p1.x, p1.y, { shiftKey: true }); pointer(overlay, 'pointerup', p1.x, p1.y, { shiftKey: true }); await frames(1); }
+    expect('Shift-dragging a box on an empty part selects what is in it (keeping what was selected)', ed.multi.size === 3);
+    press('c', 'KeyC', { ctrlKey: true }); press('v', 'KeyV', { ctrlKey: true }); await frames(2);
+    const copies = ed.show.surfaces.filter(s => s.name.endsWith(' copy'));
+    expect('Ctrl+C, Ctrl+V copies and pastes all the selected surfaces, keeping their layout', ed.show.surfaces.length === 6 && copies.length === 3 && ed.multi.size === 3 && copies.every(s => ed.multi.has(s.id))
+      && near(copies.find(s => s.shape === 'circle').out[0].x - copies.find(s => s.shape === 'quad').out[0].x, b.out[0].x - a.out[0].x, 1e-6));
+    expect('...in the same front-to-back order', ed.show.surfaces.slice(0, 3).map(s => s.shape).join() === ed.show.surfaces.slice(3).map(s => s.shape).join()); }
+
   // ---- several surfaces into a folder at once
   { ed.newShow(); for (const sh of ['circle', 'triangle', 'quad']) ops.addSurface(ed.show, sh, 1);
     const f = ops.addFolder(ed.show, 'F'); ed.commit(); click(doc.querySelector('.tabs button[data-tab="surfaces"]')); await frames(2);

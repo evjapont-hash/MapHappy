@@ -114,6 +114,10 @@ export class StageView {
     if (this.hideHandles) return;
     c.strokeStyle = '#333'; c.lineWidth = 1; c.strokeRect(r.x - 0.5, r.y - 0.5, r.w + 1, r.h + 1);
     if (pic.surface) this.drawInput(r, pic.surface); else this.drawOutput(r);
+    if (this.drag?.kind === 'box') {                                 // Shift-drag: the selection box
+      const a = this.toScreen(r, this.drag.a), b = this.toScreen(r, this.drag.b);
+      c.setLineDash([4, 3]); c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(Math.min(a.x, b.x) + 0.5, Math.min(a.y, b.y) + 0.5, Math.abs(b.x - a.x), Math.abs(b.y - a.y)); c.setLineDash([]);
+    }
   }
 
   poly(r, pts, color, width = 1, close = true, dash = []) {
@@ -220,10 +224,23 @@ export class StageView {
     const pan = () => { this.drag = { kind: 'pan', x: e.clientX, y: e.clientY, moved: false, deselect: e.button === 0 }; this.overlay.setPointerCapture(e.pointerId); this.overlay.style.cursor = 'grabbing'; };
     if (e.button === 1) { e.preventDefault(); pan(); return; }      // the middle button always moves the view
     if (e.button !== 0) return;
-    const h = this.hit(e);
+    const h = this.hit(e), ed = this.ed;
+    if (e.shiftKey && !this.pic?.surface && (!h || h.kind === 'none')) {            // Shift-drag on an empty part: select with a box
+      const p = this.toNorm(this.rect, e);
+      this.drag = { kind: 'box', a: p, b: p, before: [...ed.multi] }; this.overlay.setPointerCapture(e.pointerId);
+      return;
+    }
     if (!h || h.kind === 'none') { pan(); return; }               // an empty part: drag to move around; a click deselects (see up)
-    if (h.select) this.ed.select(h.select);
-    else { this.ed.sel.key = null; this.ed.sel.keys = []; this.ed.sel.clip = null; this.ed.sel.audio = null; }     // (Delete now means the surface)
+    if (e.shiftKey && h.kind === 'move' && !this.pic?.surface) {  // Shift-click a surface: add it to the selection, or take it out
+      const id = h.select || ed.selected()?.id, ids = new Set(ed.multi);
+      if (ed.selected()) ids.add(ed.selected().id);
+      if (ids.has(id) && ids.size > 1) { ids.delete(id); ed.selectMany(ids, id === ed.selected()?.id ? [...ids][ids.size - 1] : ed.selected().id); return; }
+      ids.add(id); ed.selectMany(ids, id);
+    } else if (h.select) {
+      if (ed.multi.has(h.select) && ed.multi.size > 1) ed.selectMany(ed.multi, h.select);   // one of several: they all move
+      else ed.select(h.select);
+    }
+    ed.sel.key = null; ed.sel.keys = []; ed.sel.clip = null; ed.sel.audio = null;          // (Delete now means the surface)
     this.drag = { ...h, last: this.toNorm(this.rect, e) };
     this.overlay.setPointerCapture(e.pointerId);
   }
@@ -232,6 +249,14 @@ export class StageView {
     if (!this.drag) {                                            // hover feedback
       const h = this.rect && this.hit(e);
       this.overlay.style.cursor = !h || h.kind === 'none' ? (this.view().zoom > 1 ? 'grab' : 'default') : h.kind.endsWith('ove') ? 'move' : 'pointer';
+      return;
+    }
+    if (this.drag.kind === 'box') {                                 // the selection box: what has its middle inside it
+      const d = this.drag, ed = this.ed; d.b = this.toNorm(this.rect, e);
+      const [x0, x1, y0, y1] = [Math.min(d.a.x, d.b.x), Math.max(d.a.x, d.b.x), Math.min(d.a.y, d.b.y), Math.max(d.a.y, d.b.y)], aspect = ed.show.outW / ed.show.outH;
+      const inBox = ed.show.surfaces.filter(s => isShown(ed.show, s) && (c => c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1)(quadCenter(effectiveOut(s, aspect)))).map(s => s.id);
+      const ids = [...new Set([...d.before, ...inBox])];
+      if (ids.length) ed.selectMany(ids, inBox.length ? inBox[0] : ed.selected()?.id ?? ids[0]);
       return;
     }
     if (this.drag.kind === 'pan') {
@@ -251,8 +276,10 @@ export class StageView {
       } else q[d.i] = { x: p.x, y: p.y };
       if (!isConvex(q)) q[d.i] = old;                            // a twisted quad has no valid projection
     } else if (d.kind === 'move') {
-      for (const q of s.out) { q.x += dx; q.y += dy; }
-      if (s.shape === 'line') { s.lineA.x += dx; s.lineA.y += dy; s.lineB.x += dx; s.lineB.y += dy; }
+      for (const o of ed.selectedSurfaces()) {                   // every selected surface moves together
+        for (const q of o.out) { q.x += dx; q.y += dy; }
+        if (o.shape === 'line') { o.lineA.x += dx; o.lineA.y += dy; o.lineB.x += dx; o.lineB.y += dy; }
+      }
     } else if (d.kind === 'inMove') {
       for (const q of s.in) { q.x += dx; q.y += dy; }
     } else if (d.kind === 'lineA' || d.kind === 'lineB') {
@@ -295,6 +322,7 @@ export class StageView {
     const d = this.drag;
     if (!d) return;
     this.drag = null;
+    if (d.kind === 'box') return;
     if (d.kind === 'pan') { this.overlay.style.cursor = 'default'; if (!d.moved && d.deselect && !this.pic?.surface) this.ed.deselect(); return; }      // a click off every surface
     this.ed.commit();
   }

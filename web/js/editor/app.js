@@ -127,19 +127,22 @@ class Editor {
   duplicate(s) {
     return ops.pasteSurface(this.show, s);
   }
+  // The selected surfaces (all of them when several are), front-most first.
+  selectedSurfaces() { const s = this.selected(); return this.show.surfaces.filter(x => x === s || this.multi.has(x.id)); }
   copySurface() {
-    const s = this.selected();
-    if (!s) return false;
-    this.clipboard = { kind: 'surface', data: { ...JSON.parse(JSON.stringify({ ...s, meshUrl: null })), meshUrl: s.meshUrl }, pastes: 0 };
-    this.status(`Copied ${s.name}. Ctrl+V pastes it.`);
+    const list = this.selectedSurfaces();
+    if (!list.length) return false;
+    const primary = list.indexOf(this.selected());
+    this.clipboard = { kind: 'surface', data: list.map(s => ({ ...JSON.parse(JSON.stringify({ ...s, meshUrl: null })), meshUrl: s.meshUrl })), primary, pastes: 0 };
+    this.status(list.length > 1 ? `Copied ${list.length} surfaces. Ctrl+V pastes them.` : `Copied ${list[0].name}. Ctrl+V pastes it.`);
     return true;
   }
   pasteSurface() {
     if (this.clipboard?.kind !== 'surface') return false;
-    const c = ops.pasteSurface(this.show, this.clipboard.data, 0.03 * ++this.clipboard.pastes);      // each paste a step further, so they don't hide each other
-    this.select(c.id);
+    const off = 0.03 * ++this.clipboard.pastes;                     // each paste a step further, so they don't hide each other
+    const made = [...this.clipboard.data].reverse().map(d => ops.pasteSurface(this.show, d, off)).reverse();   // (pasted in front, in the same order)
+    this.selectMany(made.map(c => c.id), made[Math.max(0, this.clipboard.primary)]?.id ?? made[0].id);
     this.commit();
-    this.panels.render();
     return true;
   }
   // ---- the timeline's selection: keyframes (several, with Shift / Ctrl), or one clip
