@@ -26,6 +26,18 @@ export const GEN_TYPES = [
 
 export const genType = type => GEN_TYPES.find(g => g.type === type);
 
+// Does this media change over time? (Only then does a Speed setting mean anything.) Same rule as GeneratorDefs.h's genMoves.
+export function mediaMoves(m) {
+  if (m.kind === 'video' || m.type === 'pattern' || m.type === 'strobe') return true;
+  const p = m.params || {}, set = k => Math.abs(Number(p[k] ?? genType(m.type)?.params.find(d => d.key === k)?.def ?? 0)) > 1e-9;
+  if (m.type === 'text') return set('scroll');
+  if (m.type === 'grid') return set('scrollX') || set('scrollY');
+  if (m.type === 'gradient') return set('spin') || set('scroll');
+  if (m.type === 'lines') return set('speed');
+  if (m.type === 'testcard') return p.sweep ?? true;
+  return false;                                                   // a solid colour never moves
+}
+
 // A new generator's media entry (the project file's format), with every default.
 export function newGeneratorEntry(id, type, name) {
   const params = {};

@@ -1,7 +1,7 @@
 // The web editor's side panels: Surfaces (list + inspector), Media (generators, files, songs) and Presets.
 import { el, clear, row, slider, select, checkbox, textInput, section, fileButton, toHex, fromHex } from './ui.js';
 import { PARAMS, formatValue, cleanValue, LIGHT_MODEL_NAMES } from '../params.js';
-import { GEN_TYPES, genType, newGeneratorEntry } from '../gendefs.js';
+import { GEN_TYPES, genType, newGeneratorEntry, mediaMoves } from '../gendefs.js';
 import { createSource } from '../media.js';
 import { capturePreset, isShown } from '../show.js';
 
@@ -266,10 +266,11 @@ export class Panels {
     const ed = this.ed, show = ed.show, b = this.body, src = show.media.get(m.id);
     const card = el('div', { class: 'card' });
     card.append(row('Name', textInput(m.name || '', v => { m.name = v; ed.commit(); this.render(); })));
-    const changed = final => { if (src?.refresh) src.refresh(m); final ? ed.commit() : ed.touched(); };
+    const moved = mediaMoves(m);
+    const changed = final => { if (src?.refresh) src.refresh(m); final ? ed.commit() : ed.touched(); if (final && mediaMoves(m) !== moved) this.render(); };   // (e.g. a scroll set: now it has a Speed)
     const speed = slider({ label: 'Speed', min: 0, max: 4, step: 0.01, title: 'How fast it plays: 0 = frozen, 1 = normal, 2 = twice as fast',
       get: () => m.speed ?? 1, set: (x, final) => { m.speed = Math.round(x * 100) / 100; changed(final); }, format: x => `${(+x).toFixed(2)}×` });
-    this.bindings.push(speed); card.append(speed.node);
+    if (moved) { this.bindings.push(speed); card.append(speed.node); }      // only for media that move: a solid colour has none
     const g = genType(m.type);
     if (m.kind === 'generator' && g) {
       for (const p of g.params) {

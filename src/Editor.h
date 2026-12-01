@@ -1622,11 +1622,14 @@ private:
                 ImGui::TextDisabled("%.2f fps", v->fps());
                 ImGui::TextDisabled("%s", m->path.c_str());
             }
-            if (!m->missing) {
+            const GeneratorSource* gen = m->generator();
+            if (!m->missing && (!gen || genMoves(gen->settings))) {        // a solid colour (or a still text or grid) has no Speed
                 ImGui::SetNextItemWidth(150);
                 ImGui::SliderFloat("Speed##media", &m->speed, 0.0f, 4.0f, "%.2fx");
                 recordRect("slider:mediaSpeed");
                 if (ImGui::IsItemHovered()) ImGui::SetTooltip("How fast it plays: 0 = frozen, 1 = normal, 2 = twice as fast");
+            }
+            if (!m->missing) {
                 ImGui::Checkbox("Playing", &m->playing);
             }
             if (m->video()) {

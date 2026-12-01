@@ -117,6 +117,9 @@ inline const GenParamDef* findGenParam(GenType t, const std::string& key) {
 constexpr int kGenMinSize = 16, kGenMaxSize = 8192;
 
 // A generator's settings: its type, picture size and parameter values.
+struct GenSettings;
+inline bool genMoves(const GenSettings& s);
+
 struct GenSettings {
     GenType type = GenType::Solid;
     int width = 1920, height = 1080;
@@ -250,4 +253,18 @@ inline bool genFromJson(const nlohmann::json& o, GenSettings& out, std::vector<s
     }
     if (fixed && warnings) warnings->push_back(std::string("A ") + info->label + " generator had values out of range; they were corrected");
     return true;
+}
+
+// Does a generator change over time? (Only then does its Speed setting mean anything.) Same rule as web/js/gendefs.js.
+inline bool genMoves(const GenSettings& s) {
+    auto set = [&](const char* k) { return std::fabs(s.num(k)) > 1e-9f; };
+    switch (s.type) {
+        case GenType::Solid:    return false;
+        case GenType::Text:     return set("scroll");
+        case GenType::Grid:     return set("scrollX") || set("scrollY");
+        case GenType::Gradient: return set("spin") || set("scroll");
+        case GenType::Lines:    return set("speed");
+        case GenType::TestCard: return s.num("sweep") >= 0.5f;
+        default:                return true;
+    }
 }

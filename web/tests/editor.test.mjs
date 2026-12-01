@@ -246,3 +246,14 @@ test('clips: trimming the start keeps the keys in place; copying clips and keys 
   ops.pasteKeys(show, keys, keys.start, null, b.id);
   near(evaluateTrack(show.timeline.tracks.find(t => t.path === `surface/${b.id}/hue`), 1), 90);
 });
+
+test('only media that move have a Speed', async () => {
+  const { mediaMoves, newGeneratorEntry } = await import('../js/gendefs.js');
+  const g = type => newGeneratorEntry(2, type, type);
+  assert.equal(mediaMoves(g('solid')), false);
+  assert.equal(mediaMoves(g('text')), false);
+  assert.equal(mediaMoves({ ...g('text'), params: { ...g('text').params, scroll: 0.5 } }), true);
+  assert.equal(mediaMoves(g('strobe')), true);
+  assert.equal(mediaMoves(g('lines')), true);                  // (its default speed is 0.5)
+  assert.equal(mediaMoves({ kind: 'video' }), true);
+});
