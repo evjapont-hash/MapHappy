@@ -7,6 +7,7 @@ import { kFullscreenVS } from '../shaders.gen.js';
 import { squareToQuad, invert3, mapPoint, quadCenter, effectiveOut, effectiveIn } from '../math.js';
 import { isShown } from '../show.js';
 import { isConvex, scaleFactor, scaleQuad } from '../editor-ops.js';
+import { targetsFor, snapPoint, snapMove } from './snap.js';
 
 const BLIT_FS = `#version 300 es
 precision highp float;
@@ -114,6 +115,14 @@ export class StageView {
     if (this.hideHandles) return;
     c.strokeStyle = '#333'; c.lineWidth = 1; c.strokeRect(r.x - 0.5, r.y - 0.5, r.w + 1, r.h + 1);
     if (pic.surface) this.drawInput(r, pic.surface); else this.drawOutput(r);
+    for (const g of this.guides || []) {                            // what a drag snapped to
+      c.strokeStyle = '#fff'; c.lineWidth = 1; c.setLineDash([3, 3]);
+      if (g.x !== undefined) { const x = r.x + g.x * r.w; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, ch); c.stroke(); }
+      if (g.y !== undefined) { const y = r.y + g.y * r.h; c.beginPath(); c.moveTo(0, y); c.lineTo(cw, y); c.stroke(); }
+      c.setLineDash([]);
+      if (g.segment) { this.poly(r, g.segment, '#fff', 2.5, false); }
+      if (g.point) { const q = this.toScreen(r, g.point); c.beginPath(); c.arc(q.x, q.y, 10, 0, Math.PI * 2); c.lineWidth = 1.5; c.stroke(); }
+    }
     if (this.drag?.kind === 'box') {                                 // Shift-drag: the selection box
       const a = this.toScreen(r, this.drag.a), b = this.toScreen(r, this.drag.b);
       c.setLineDash([4, 3]); c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(Math.min(a.x, b.x) + 0.5, Math.min(a.y, b.y) + 0.5, Math.abs(b.x - a.x), Math.abs(b.y - a.y)); c.setLineDash([]);
@@ -242,6 +251,10 @@ export class StageView {
     }
     ed.sel.key = null; ed.sel.keys = []; ed.sel.clip = null; ed.sel.audio = null;          // (Delete now means the surface)
     this.drag = { ...h, last: this.toNorm(this.rect, e) };
+    if (h.kind === 'move') {                                        // a move is worked out from where everything started (so snapping can't drift)
+      this.drag.start = this.drag.last;
+      this.drag.orig = ed.selectedSurfaces().map(o => ({ o, out: o.out.map(q => ({ ...q })), a: o.lineA && { ...o.lineA }, b: o.lineB && { ...o.lineB } }));
+    }
     this.overlay.setPointerCapture(e.pointerId);
   }
 
@@ -265,8 +278,15 @@ export class StageView {
       d.moved = true; v.x += dx; v.y += dy; d.x = e.clientX; d.y = e.clientY;
       return;
     }
-    const ed = this.ed, s = ed.selected(), p = this.toNorm(this.rect, e), d = this.drag;
+    const ed = this.ed, s = ed.selected(), d = this.drag;
+    let p = this.toNorm(this.rect, e);
     if (!s) return;
+    this.guides = [];
+    const snapping = ed.stageSnap !== false && !e.altKey, px = { w: this.rect.w, h: this.rect.h };
+    if (snapping && ['corner', 'lineA', 'lineB', 'point', 'inCorner'].includes(d.kind)) {      // a point being dragged: onto corners and edges nearby
+      const r = snapPoint(p, d.kind === 'inCorner' ? targetsFor([]) : this.snapTargets([s.id]), px);
+      p = r.p; if (r.guide) this.guides.push(r.guide);
+    }
     const dx = p.x - d.last.x, dy = p.y - d.last.y;
     if (d.kind === 'corner' || d.kind === 'inCorner') {
       const q = d.kind === 'corner' ? s.out : s.in, old = q[d.i];
@@ -275,10 +295,15 @@ export class StageView {
         scaleQuad(q, anchor, scaleFactor(anchor, old, p, this.rect.w / this.rect.h));
       } else q[d.i] = { x: p.x, y: p.y };
       if (!isConvex(q)) q[d.i] = old;                            // a twisted quad has no valid projection
-    } else if (d.kind === 'move') {
-      for (const o of ed.selectedSurfaces()) {                   // every selected surface moves together
-        for (const q of o.out) { q.x += dx; q.y += dy; }
-        if (o.shape === 'line') { o.lineA.x += dx; o.lineA.y += dy; o.lineB.x += dx; o.lineB.y += dy; }
+    } else if (d.kind === 'move') {                              // every selected surface moves together
+      const place = (mx, my) => { for (const m of d.orig) { m.o.out = m.out.map(q => ({ x: q.x + mx, y: q.y + my })); if (m.o.shape === 'line') { m.o.lineA = { x: m.a.x + mx, y: m.a.y + my }; m.o.lineB = { x: m.b.x + mx, y: m.b.y + my }; } } };
+      let mx = p.x - d.start.x, my = p.y - d.start.y;
+      place(mx, my);
+      if (snapping) {                                            // line their corners and middles up with what is around them
+        const aspect = ed.show.outW / ed.show.outH, pts = d.orig.flatMap(m => { const o = this.outlineOf(m.o, aspect); return [...o.corners, o.center]; });
+        const sn = snapMove(pts, this.snapTargets(d.orig.map(m => m.o.id)), px);
+        mx += sn.dx; my += sn.dy; this.guides.push(...sn.guides);
+        place(mx, my);
       }
     } else if (d.kind === 'inMove') {
       for (const q of s.in) { q.x += dx; q.y += dy; }
@@ -321,10 +346,23 @@ export class StageView {
   up() {
     const d = this.drag;
     if (!d) return;
-    this.drag = null;
+    this.drag = null; this.guides = [];
     if (d.kind === 'box') return;
     if (d.kind === 'pan') { this.overlay.style.cursor = 'default'; if (!d.moved && d.deselect && !this.pic?.surface) this.ed.deselect(); return; }      // a click off every surface
     this.ed.commit();
+  }
+
+  // A surface's outline on the stage, for snapping: its points, the corners to snap to, its middle.
+  outlineOf(o, aspect) {
+    if (o.shape === 'line') { const pts = [o.lineA, o.lineB]; return { points: pts, corners: pts, center: { x: (o.lineA.x + o.lineB.x) / 2, y: (o.lineA.y + o.lineB.y) / 2 }, closed: false }; }
+    const eo = effectiveOut(o, aspect), pts = mapAll(eo, outlineUnit(o)), center = quadCenter(eo);
+    const corners = o.shape === 'circle' ? mapAll(eo, [{ x: 0.5, y: 0 }, { x: 1, y: 0.5 }, { x: 0.5, y: 1 }, { x: 0, y: 0.5 }]) : pts;
+    return { points: pts, corners, center };
+  }
+  // What can be snapped to: the other surfaces you can see, and the stage's edges and centre.
+  snapTargets(except) {
+    const show = this.ed.show, aspect = show.outW / show.outH;
+    return targetsFor(show.surfaces.filter(o => isShown(show, o) && !except.includes(o.id)).map(o => this.outlineOf(o, aspect)));
   }
 
   // The selected surface's selected mask (masks are edited on the stage while one is selected), or null.

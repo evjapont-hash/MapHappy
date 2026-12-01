@@ -413,6 +413,24 @@ try {
       && near(copies.find(s => s.shape === 'circle').out[0].x - copies.find(s => s.shape === 'quad').out[0].x, b.out[0].x - a.out[0].x, 1e-6));
     expect('...in the same front-to-back order', ed.show.surfaces.slice(0, 3).map(s => s.shape).join() === ed.show.surfaces.slice(3).map(s => s.shape).join()); }
 
+  // ---- snapping on the stage
+  { ed.newShow(); const a = ed.selected(), b = ops.addSurface(ed.show, 'quad', 1);
+    a.out = [{ x: 0.1, y: 0.1 }, { x: 0.3, y: 0.1 }, { x: 0.3, y: 0.3 }, { x: 0.1, y: 0.3 }];
+    b.out = [{ x: 0.5, y: 0.5 }, { x: 0.7, y: 0.5 }, { x: 0.7, y: 0.7 }, { x: 0.5, y: 0.7 }]; ed.commit(); ed.select(b.id); await frames(2);
+    const r = ed.stageView.rect, five = 5 / r.w;
+    await drag(overlay, onStage(b.out[0]), onStage({ x: 0.3 + five, y: 0.3 + 4 / r.h }));
+    expect('a dragged corner snaps onto another surface\'s corner', near(b.out[0].x, 0.3, 1e-9) && near(b.out[0].y, 0.3, 1e-9));
+    b.out = [{ x: 0.55, y: 0.62 }, { x: 0.75, y: 0.62 }, { x: 0.75, y: 0.82 }, { x: 0.55, y: 0.82 }]; ed.commit(); await frames(1);
+    await drag(overlay, onStage({ x: 0.65, y: 0.72 }), onStage({ x: 0.65 - 0.05 + five, y: 0.72 }));
+    expect("a dragged surface lines up with the stage's centre line", near(b.out[0].x, 0.5, 1e-9) && near(b.out[1].x, 0.7, 1e-9));
+    const x0 = b.out[0].x;
+    pointer(overlay, 'pointerdown', onStage(b.out[0]).x, onStage(b.out[0]).y); { const m = onStage({ x: 0.3 + five, y: 0.3 }); pointer(overlay, 'pointermove', m.x, m.y, { altKey: true }); } pointer(overlay, 'pointerup', 0, 0); await frames(1);
+    expect('holding Alt drags without snapping', near(b.out[0].x, 0.3 + five, 1e-3) && b.out[0].x !== 0.3 && x0 !== b.out[0].x);
+    click(doc.getElementById('snapStage'));
+    pointer(overlay, 'pointerdown', onStage(b.out[0]).x, onStage(b.out[0]).y); { const m = onStage({ x: 0.3 + five, y: 0.3 + five }); pointer(overlay, 'pointermove', m.x, m.y); } pointer(overlay, 'pointerup', 0, 0); await frames(1);
+    expect('the magnet button turns snapping off', !near(b.out[0].x, 0.3, 1e-6) && !doc.getElementById('snapStage').classList.contains('on'));
+    click(doc.getElementById('snapStage')); }
+
   // ---- several surfaces into a folder at once
   { ed.newShow(); for (const sh of ['circle', 'triangle', 'quad']) ops.addSurface(ed.show, sh, 1);
     const f = ops.addFolder(ed.show, 'F'); ed.commit(); click(doc.querySelector('.tabs button[data-tab="surfaces"]')); await frames(2);

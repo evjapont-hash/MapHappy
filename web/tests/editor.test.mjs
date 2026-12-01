@@ -257,3 +257,19 @@ test('only media that move have a Speed', async () => {
   assert.equal(mediaMoves(g('lines')), true);                  // (its default speed is 0.5)
   assert.equal(mediaMoves({ kind: 'video' }), true);
 });
+
+test('snapping on the stage: points onto corners and edges, groups lined up', async () => {
+  const { targetsFor, snapPoint, snapMove } = await import('../js/editor/snap.js');
+  const px = { w: 1000, h: 500 };
+  const box = { points: [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.2 }, { x: 0.4, y: 0.6 }, { x: 0.2, y: 0.6 }] };
+  const T = targetsFor([box]);
+  assert.deepEqual(snapPoint({ x: 0.405, y: 0.21 }, T, px).p, { x: 0.4, y: 0.2 });          // 5 px away: onto the corner
+  { const r = snapPoint({ x: 0.404, y: 0.4 }, T, px); near(r.p.x, 0.4); near(r.p.y, 0.4); assert.ok(r.guide.segment); }   // onto the edge, sliding along it
+  assert.deepEqual(snapPoint({ x: 0.43, y: 0.4 }, T, px).p, { x: 0.43, y: 0.4 });          // 30 px away: left alone
+  near(snapPoint({ x: 0.996, y: 0.7 }, T, px).p.x, 1);                                     // the stage's edge
+  near(snapPoint({ x: 0.503, y: 0.3 }, T, px).p.x, 0.5);                                   // ...and its centre line
+  const m = snapMove([{ x: 0.405, y: 0.9 }, { x: 0.505, y: 0.9 }], T, px);                 // the nearest line-up wins (5 px vs 5 px: the first)
+  near(m.dx, -0.005); assert.equal(m.dy, 0); assert.ok(m.guides.some(g => g.x !== undefined));
+  const far = snapMove([{ x: 0.3, y: 0.75 }], targetsFor([box], false), px);
+  assert.equal(far.dx, 0); assert.equal(far.dy, 0);
+});

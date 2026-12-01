@@ -417,6 +417,7 @@ $('outsize').addEventListener('change', e => { const [w, h] = e.target.value.spl
 on('zoomIn', () => ed.stageView.zoomBy(1.25));
 on('zoomOut', () => ed.stageView.zoomBy(1 / 1.25));
 on('zoomFit', () => ed.stageView.fit());
+on('snapStage', () => { ed.stageSnap = ed.stageSnap === false; $('snapStage').classList.toggle('on', ed.stageSnap); $('snapStage').setAttribute('aria-pressed', String(ed.stageSnap)); });
 
 // ---- the borders between the panels
 const LAYOUT = 'maphappy-editor-layout', main = document.querySelector('main');
