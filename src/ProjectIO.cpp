@@ -190,6 +190,7 @@ std::string projectToJson(const Project& p, const std::string& projectFilePath, 
     tl["counters"] = {{"track", tc.track}, {"clip", tc.clip}, {"marker", tc.marker}, {"audioTrack", tc.audioTrack}};
     j["timeline"] = tl;
 
+    if (!p.workspacesJson.empty()) { json w = json::parse(p.workspacesJson, nullptr, false); if (w.is_array() && !w.empty()) j["workspaces"] = w; }
     j["transport"] = {{"avOffset", p.transport.avOffset}, {"loop", p.transport.loop}};
     Project::Counters c = p.counters();
     j["counters"] = {{"surface", c.surface}, {"asset", c.asset}, {"folder", p.nextFolderId()}, {"shape", json::array()}};
@@ -609,6 +610,7 @@ static bool loadJson(Project& p, const std::string& text, const std::string& bas
     }
     p.timeline = std::move(tl);
 
+    if (j.contains("workspaces") && j["workspaces"].is_array()) p.workspacesJson = j["workspaces"].dump();
     if (j.contains("transport") && j["transport"].is_object()) {
         p.transport.avOffset = std::max(-1.0, std::min(1.0, get<double>(j["transport"], "avOffset", 0.0)));
         p.transport.loop = get<bool>(j["transport"], "loop", false);

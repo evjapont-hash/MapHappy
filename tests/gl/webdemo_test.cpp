@@ -3,6 +3,8 @@
 #include "GlTestSupport.h"
 #include "ProjectIO.h"
 #include "PathUtil.h"
+#include <nlohmann/json.hpp>
+using json = nlohmann::json;
 
 int main() {
     GlContext gl; if (!gl.ok) return skipTest("no OpenGL 3.3 context available");
@@ -18,5 +20,12 @@ int main() {
     expect("...its timeline and presets", p.timeline.tracks.size() == 7 && p.presets[0].used && p.presets[9].used && p.presets[9].name == "Dark");
     Project q; LoadReport rep2;
     expect("saving it from the desktop app keeps everything (it loads back identically)", loadProjectFromJson(q, projectToJson(p, file), pathToUtf8(pathFromUtf8(file).parent_path()), rep2) && projectToJson(q, file) == projectToJson(p, file));
+    { std::string text; readTextFile(file, text);                     // the web editor's workspaces aren't used here, but they are kept
+      json j = json::parse(text);
+      j["workspaces"] = json::array({{{"id", 1}, {"name", "Chorus"}, {"tracks", json::array({"surface/1/opacity"})}}});
+      Project w; LoadReport rw;
+      const bool loaded = loadProjectFromJson(w, j.dump(), pathToUtf8(pathFromUtf8(file).parent_path()), rw);
+      const json saved = json::parse(projectToJson(w, file));
+      expect("a show's timeline workspaces survive being opened and saved in the desktop app", loaded && saved.contains("workspaces") && saved["workspaces"] == j["workspaces"]); }
     return finishTest();
 }

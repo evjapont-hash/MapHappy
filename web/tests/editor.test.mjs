@@ -273,3 +273,23 @@ test('snapping on the stage: points onto corners and edges, groups lined up', as
   const far = snapMove([{ x: 0.3, y: 0.75 }], targetsFor([box], false), px);
   assert.equal(far.dx, 0); assert.equal(far.dy, 0);
 });
+
+test('timeline workspaces: built-in kinds of row, your own named ones, saved with the show', () => {
+  const show = emptyShow(), s = ops.addSurface(show, 'quad');
+  for (const k of ['opacity', 'posX', 'hue', 'rotation']) ops.setKey(show, s.id, k, 1, 0.5);
+  const tr = k => show.timeline.tracks.find(t => t.path.endsWith('/' + k)), rows = ws => show.timeline.tracks.filter(t => ops.inWorkspace(show, ws, t)).map(t => t.path.split('/')[2]).sort();
+  assert.deepEqual(rows('all'), ['hue', 'opacity', 'posX', 'rotation']);
+  assert.deepEqual(rows('shape'), ['posX', 'rotation']);
+  assert.deepEqual(rows('opacity'), ['opacity']);
+  assert.deepEqual(rows('colour'), ['hue']);
+  const w = ops.addWorkspace(show, 'Chorus');
+  assert.deepEqual(rows(w.id), []);
+  ops.toggleInWorkspace(show, w.id, tr('hue').path); ops.toggleInWorkspace(show, w.id, tr('posX').path);
+  assert.deepEqual(rows(w.id), ['hue', 'posX']);
+  ops.toggleInWorkspace(show, w.id, tr('hue').path);
+  assert.deepEqual(rows(w.id), ['posX']);
+  const again = readShow(JSON.parse(JSON.stringify(writeShow(show))));
+  assert.deepEqual(again.workspaces, [{ id: w.id, name: 'Chorus', tracks: [tr('posX').path] }]);
+  ops.removeWorkspace(show, w.id);
+  assert.equal(writeShow(show).workspaces, undefined);                        // (none: nothing in the file)
+});

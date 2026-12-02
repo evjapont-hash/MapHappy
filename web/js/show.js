@@ -34,6 +34,17 @@ export function emptyShow() {
                     media: [{ id: 1, name: 'Test Pattern', kind: 'generator', type: 'pattern', playing: true, loop: true }] }, () => null);
 }
 
+// Timeline workspaces (the editor's own named sets of rows): [{ id, name, tracks: [track paths] }].
+function readWorkspaces(a) {
+  const out = [], ids = new Set();
+  for (const w of Array.isArray(a) ? a : []) {
+    if (!w || !(w.id > 0) || ids.has(w.id)) continue;
+    ids.add(w.id);
+    out.push({ id: w.id | 0, name: String(w.name || `Workspace ${w.id}`).slice(0, 60), tracks: [...new Set((Array.isArray(w.tracks) ? w.tracks : []).filter(t => typeof t === 'string'))] });
+  }
+  return out;
+}
+
 export function readShow(j, resolve) {
   const warnings = [];
   if (!j || j.format !== 'maphappy') throw new Error("This isn't a MapHappy project file");
@@ -43,6 +54,7 @@ export function readShow(j, resolve) {
     mediaList: Array.isArray(j.media) ? j.media.filter(m => m && typeof m === 'object' && m.id > 0) : [],
     surfaces: [], folders: new Map(), presets: new Array(10).fill(null),
     timeline: readTimeline(j.timeline),
+    workspaces: readWorkspaces(j.workspaces),
     avOffset: Math.max(-1, Math.min(1, +j.transport?.avOffset || 0)),
     loop: !!j.transport?.loop,
     audioAssets: new Map(),
@@ -130,6 +142,7 @@ export function writeShow(show) {
     presets,
     audioAssets: [...show.audioAssets.values()].map(a => ({ id: a.id, name: a.name, bpm: a.bpm, beatOffset: a.beatOffset, path: a.path, pathRel: a.path })),
     timeline: writeTimeline(show.timeline),
+    ...(show.workspaces?.length ? { workspaces: show.workspaces.map(w => ({ id: w.id, name: w.name, tracks: [...w.tracks] })) } : {}),
     transport: { avOffset: show.avOffset, loop: show.loop },
     counters: {
       surface: Math.max(show.counters.surface | 0, ...show.surfaces.map(s => s.id + 1), 1),

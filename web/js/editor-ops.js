@@ -245,6 +245,38 @@ export function pasteClip(show, copied, at, { target = null, surface = 0 } = {})
   return { track, clip };
 }
 
+// ---------------------------------------------------------------- timeline workspaces
+// Built in: every row, or the rows of some kinds of setting. Your own: named sets of rows, saved with the show.
+export const BUILTIN_WORKSPACES = [
+  { id: 'all', name: 'All' },
+  { id: 'shape', name: 'Position & shape', groups: ['Transform', 'Content', 'Line', '3D Object'] },
+  { id: 'opacity', name: 'Opacity', groups: ['Appearance'] },
+  { id: 'colour', name: 'Colour', groups: ['Color'] },
+  { id: 'light', name: '3D & lighting', groups: ['Lighting', 'Material', 'Sun', 'Point light', 'Spotlight'] },
+];
+// Is a parameter track in the workspace `ws` (a built-in id, or one of show.workspaces' ids)?
+export function inWorkspace(show, ws, track) {
+  if (track.kind !== 'param' || ws === 'all') return true;
+  const b = BUILTIN_WORKSPACES.find(w => w.id === ws);
+  if (b) return b.groups.includes(PARAMS.get(parsePath(track.path)?.key)?.group);
+  const w = show.workspaces?.find(w => w.id === ws);
+  return !w || w.tracks.includes(track.path);
+}
+export function addWorkspace(show, name) {
+  show.workspaces ||= [];
+  const id = Math.max(0, ...show.workspaces.map(w => w.id)) + 1;
+  const w = { id, name: name || `Workspace ${id}`, tracks: [] };
+  show.workspaces.push(w);
+  return w;
+}
+export function removeWorkspace(show, id) { show.workspaces = (show.workspaces || []).filter(w => w.id !== id); }
+// Puts a row in a workspace, or takes it out.
+export function toggleInWorkspace(show, id, path) {
+  const w = show.workspaces?.find(w => w.id === id);
+  if (!w) return;
+  w.tracks = w.tracks.includes(path) ? w.tracks.filter(t => t !== path) : [...w.tracks, path];
+}
+
 // ---------------------------------------------------------------- copying and pasting keyframes
 // items: [{ track, clip, key }] -> what is kept on the clipboard (times relative to the earliest key).
 export function copyKeys(items) {

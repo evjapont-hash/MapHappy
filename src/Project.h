@@ -48,6 +48,7 @@ struct Project {
     bool      timelineDirty = false;          // set when the playhead moves or the timeline is edited
 
     std::vector<AudioAsset> audioAssets;      // decoded songs; audio clips refer to them by id
+    std::string workspacesJson;               // the web editor's timeline workspaces, kept as they are (the desktop app doesn't use them)
     std::string audioStatus;                  // "Loading ..." / error text shown in the Conductor (not saved)
     bool        audioStatusIsError = false;
 
@@ -229,6 +230,7 @@ struct Project {
 
     // Back to a blank project (keeps the built-in test pattern). Frees GPU textures, so call it between frames.
     void resetToEmpty() {
+        workspacesJson.clear();
         surfaces.clear();
         folders.clear();
         presets = {};

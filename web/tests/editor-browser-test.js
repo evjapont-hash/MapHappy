@@ -369,8 +369,10 @@ try {
     await drag(tl, { x: 400, y: ar().y + ar().h - 1 }, { x: 400, y: ar().y + ar().h + 59 });
     expect('dragging the song row\'s bottom edge makes it taller', near(ar().h, h0 + 60, 1));
     const op = () => tv.rows().find(r => r.track.path?.endsWith('/opacity'));
+    tv.heights.delete(`audio:${atrack.id}`); await frames(1);                       // (room for it under the pinned song)
     await drag(tl, { x: 400, y: op().y + op().h - 1 }, { x: 400, y: op().y + op().h + 40 });
     expect('...and a parameter row too', op().h >= 60);
+    tv.setHeight(atrack, h0 + 60); tv.saveHeights(); await frames(1);
     tv.scroll = 25; await frames(1);
     const k = op().track.clips[0].keys[1], ky = op().y + op().h - 8 - (op().h - 16) * 0.8;
     pointer(tl, 'pointerdown', tv.xOf(30), ky); pointer(tl, 'pointerup', tv.xOf(30), ky); await frames(1);
@@ -430,6 +432,42 @@ try {
     pointer(overlay, 'pointerdown', onStage(b.out[0]).x, onStage(b.out[0]).y); { const m = onStage({ x: 0.3 + five, y: 0.3 + five }); pointer(overlay, 'pointermove', m.x, m.y); } pointer(overlay, 'pointerup', 0, 0); await frames(1);
     expect('the magnet button turns snapping off', !near(b.out[0].x, 0.3, 1e-6) && !doc.getElementById('snapStage').classList.contains('on'));
     click(doc.getElementById('snapStage')); }
+
+  // ---- timeline workspaces, with the songs pinned at the top
+  { ed.newShow(); const s1 = ed.selected(), sh = ed.show;
+    for (const k of ['opacity', 'posX', 'posY', 'rotation', 'scale', 'hue', 'saturation', 'contrast', 'brightness', 'tintR', 'tintG', 'tintB']) ops.setKey(sh, s1.id, k, 1, 0.5);
+    ops.addSong(sh, 'beat.wav', 'music/beat.wav', 30); ed.commit(); await frames(2);
+    const tl = doc.getElementById('timeline'), tv = ed.timelineView; tv.heights.clear(); tv.vy = 0; tv.scroll = 0; tv.pps = 60; await frames(1);
+    const tabs = () => [...doc.querySelectorAll('#wsbar .ws')], tab = name => tabs().find(b => b.textContent === name);
+    const names = () => tv.rows().filter(r => r.track.kind === 'param').map(r => r.track.path.split('/')[2]);
+    expect('the workspace tabs are above the timeline', ['All', 'Position & shape', 'Opacity', 'Colour', '3D & lighting', '+ Workspace'].every(n => tab(n)) && tab('All').classList.contains('on'));
+    click(tab('Colour')); await frames(1);
+    expect('a built-in workspace shows only its kind of rows', names().sort().join() === 'brightness,contrast,hue,saturation,tintB,tintG,tintR' && tab('Colour').classList.contains('on'));
+    click(tab('All')); await frames(1);
+    const audioY = () => tv.rows().find(r => r.track.kind === 'audio').y, y0 = audioY();
+    tl.dispatchEvent(new win.WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: tl.getBoundingClientRect().left + 50, clientY: tl.getBoundingClientRect().top + 200, deltaY: 400 })); await frames(1);
+    expect('scrolling down the rows keeps the song pinned at the top', tv.vy > 0 && audioY() === y0);
+    { const first = tv.rows().find(r => r.track.kind === 'param'), under = tv.rowAt(y0 + 10);
+      expect('...and rows scrolled up under it can\'t be clicked through it', first.y < first.top && under?.track.kind === 'audio'); }
+    tv.vy = 0; await frames(1);
+    click(tab('+ Workspace')); await frames(1);
+    const nameBox = doc.querySelector('#wsbar input.ws-name');
+    expect('+ Workspace makes a new one and lets you name it', !!nameBox && sh.workspaces.length === 1);
+    nameBox.value = 'Chorus'; nameBox.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await frames(1);
+    expect('...named, and shown (empty at first)', !!tab('Chorus') && tab('Chorus').classList.contains('on') && names().length === 0);
+    click(tab('All')); await frames(1);
+    const ctxAt = (x, y) => tl.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: tl.getBoundingClientRect().left + x, clientY: tl.getBoundingClientRect().top + y }));
+    const rowY = k => { const r = tv.rows().find(r => r.track.path.endsWith('/' + k)); return r.y + r.h / 2; };
+    for (const k of ['hue', 'posX']) { ctxAt(40, rowY(k)); await frames(1); click([...doc.querySelectorAll('.menu button')].find(b => b.textContent.includes('“Chorus”'))); await frames(1); }
+    click(tab('Chorus')); await frames(1);
+    expect('right-clicking a row\'s name puts it in your workspace', names().sort().join() === 'hue,posX');
+    ctxAt(40, rowY('hue')); await frames(1); click([...doc.querySelectorAll('.menu button')].find(b => b.textContent.includes('“Chorus”'))); await frames(1);
+    expect('...and takes it out again', names().join() === 'posX');
+    expect('your workspaces are saved with the show', JSON.parse(ed.snapshot).workspaces[0].name === 'Chorus' && JSON.parse(ed.snapshot).workspaces[0].tracks.length === 1);
+    tab('Chorus').dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 300 })); await frames(1);
+    click([...doc.querySelectorAll('.menu button')].find(b => b.textContent.startsWith('Delete this workspace'))); await frames(1);
+    expect('deleting a workspace keeps its animation, and goes back to All', !sh.workspaces.length && tab('All').classList.contains('on') && sh.timeline.tracks.length === 13);
+    tv.heights.clear(); }
 
   // ---- several surfaces into a folder at once
   { ed.newShow(); for (const sh of ['circle', 'triangle', 'quad']) ops.addSurface(ed.show, sh, 1);

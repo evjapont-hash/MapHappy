@@ -5,10 +5,12 @@
 // edge to make it taller or shorter. A parameter row shows its value's curve, and its keyframes sit on it: drag one
 // sideways to change its time and up or down to change its value (Shift: only the value; Ctrl: only the time).
 // Shift- or Ctrl-click keys to select several (or Shift-drag a box round them); they then move, copy and delete together.
+// Workspaces: the tabs above choose which parameter rows are shown (the songs always stay, pinned at the top);
+// right-click a row's name to put it in one of your own workspaces.
 // Clips (as in the desktop app): drag a clip's header to move it, its right edge to stretch it (its keys loop), its left
 // edge to move its start (its keys stay where they are);
 // right-click a clip to duplicate it, ghost-copy it (the copy shares its keys) or delete it, an empty spot to make one. Scroll bars along the bottom and the right.
-import { keysOf, deleteKey, setKey, snapTime, beatGrid, trackLabel, removeTrack, moveAudioClip, trimAudioClip, addClip, duplicateClip, removeClip, moveClip, resizeClip, trimClipStart, keyTimes, shiftKeys } from '../editor-ops.js';
+import { BUILTIN_WORKSPACES, inWorkspace, addWorkspace, removeWorkspace, toggleInWorkspace, keysOf, deleteKey, setKey, snapTime, beatGrid, trackLabel, removeTrack, moveAudioClip, trimAudioClip, addClip, duplicateClip, removeClip, moveClip, resizeClip, trimClipStart, keyTimes, shiftKeys } from '../editor-ops.js';
 import { evaluateTrack } from '../timeline.js';
 import { parsePath, PARAMS, cleanValue, formatValue } from '../params.js';
 import { el } from './ui.js';
@@ -25,7 +27,9 @@ export class TimelineView {
     this.ed = ed; this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.pps = 60;                 // pixels per second
     this.scroll = 0;               // seconds at the left edge
-    this.vy = 0;                   // pixels scrolled down
+    this.vy = 0;                   // pixels scrolled down (the parameter rows; the songs stay put)
+    this.ws = 'all';               // the workspace shown: a built-in id or one of show.workspaces' ids
+    this.tabs = document.getElementById('wsbar');
     try { this.heights = new Map(Object.entries(JSON.parse(localStorage.getItem(HEIGHTS)) || {})); } catch { this.heights = new Map(); }
     this.drag = null;
     this.peaks = new Map();        // asset id -> { min, max } per 1/200 s
@@ -37,13 +41,21 @@ export class TimelineView {
     canvas.addEventListener('wheel', e => this.wheel(e), { passive: false });
   }
 
-  // Every row (the songs first), where it is drawn: y can be above the ruler (scrolled off) or below the view.
+  // Every row, where it is drawn. The songs come first and stay pinned under the ruler; the parameter rows of the
+  // workspace shown follow and scroll (y can be under the songs or below the view). `top` = where a row's visible part can start.
   rows() {
     const tl = this.ed.show.timeline, out = [];
-    let y = RULER - this.vy;
-    for (const t of [...tl.tracks.filter(t => t.kind === 'audio'), ...tl.tracks.filter(t => t.kind === 'param')]) { const h = this.heightOf(t); out.push({ track: t, y, h }); y += h; }
+    let y = RULER;
+    for (const t of tl.tracks.filter(t => t.kind === 'audio')) { const h = this.heightOf(t); out.push({ track: t, y, h, top: RULER }); y += h; }
+    const top = y;
+    y -= this.vy;
+    for (const t of tl.tracks.filter(t => t.kind === 'param' && inWorkspace(this.ed.show, this.ws, t))) { const h = this.heightOf(t); out.push({ track: t, y, h, top }); y += h; }
     return out;
   }
+  pinH() { let h = 0; for (const t of this.ed.show.timeline.tracks) if (t.kind === 'audio') h += this.heightOf(t); return h; }
+  // The row under a point (its visible part only).
+  rowAt(y) { return this.rows().find(r => y >= Math.max(r.y, r.top) && y < r.y + r.h) || null; }
+  visible(r, bottom) { const y0 = Math.max(r.y, r.top), y1 = Math.min(r.y + r.h, bottom); return y1 > y0 ? [y0, y1] : null; }
   rowKey(t) { return t.kind === 'audio' ? `audio:${t.id}` : t.path; }
   // A parameter row tall enough to show its curve: its parameter, and where a value is drawn. null for a short row (or an on/off one).
   curve(r) {
@@ -57,8 +69,8 @@ export class TimelineView {
   setHeight(t, h) { this.heights.set(this.rowKey(t), Math.round(Math.max(MIN_H[t.kind], Math.min(MAX_H, h)))); }
   saveHeights() { try { localStorage.setItem(HEIGHTS, JSON.stringify(Object.fromEntries(this.heights))); } catch { /* storage blocked */ } }
   // The space the rows can use, and how far there is to scroll.
-  view() { const W = this.canvas.clientWidth, H = this.canvas.clientHeight; return { W, H, rowsH: Math.max(1, H - RULER - SB), timeW: Math.max(1, W - LABEL_W - SB) }; }
-  contentH() { let h = 0; for (const t of this.ed.show.timeline.tracks) h += this.heightOf(t); return h; }
+  view() { const W = this.canvas.clientWidth, H = this.canvas.clientHeight, pin = this.pinH(); return { W, H, pin, rowsTop: RULER + pin, rowsH: Math.max(1, H - RULER - SB - pin), timeW: Math.max(1, W - LABEL_W - SB) }; }
+  contentH() { let h = 0; for (const t of this.ed.show.timeline.tracks) if (t.kind === 'param' && inWorkspace(this.ed.show, this.ws, t)) h += this.heightOf(t); return h; }
   maxVy() { return Math.max(0, this.contentH() - this.view().rowsH); }
   // How long the timeline is, for the scroll bar: the show, or a bit past its last song, key or marker.
   totalT() {
@@ -77,14 +89,14 @@ export class TimelineView {
   bars() {
     const v = this.view(), total = this.totalT(), span = v.timeW / this.pps, ch = this.contentH();
     const hw = Math.max(28, v.timeW * Math.min(1, span / total)), hx = LABEL_W + (v.timeW - hw) * (total > span ? this.scroll / (total - span) : 0);
-    const vh = Math.max(28, v.rowsH * Math.min(1, v.rowsH / Math.max(1, ch))), mv = this.maxVy(), vyy = RULER + (v.rowsH - vh) * (mv > 0 ? this.vy / mv : 0);
-    return { h: { x: hx, y: v.H - SB, w: hw, h: SB, track: [LABEL_W, v.timeW], range: total - span }, v: { x: v.W - SB, y: vyy, w: SB, h: vh, track: [RULER, v.rowsH], range: mv, on: ch > v.rowsH } };
+    const vh = Math.max(28, v.rowsH * Math.min(1, v.rowsH / Math.max(1, ch))), mv = this.maxVy(), vyy = v.rowsTop + (v.rowsH - vh) * (mv > 0 ? this.vy / mv : 0);
+    return { h: { x: hx, y: v.H - SB, w: hw, h: SB, track: [LABEL_W, v.timeW], range: total - span }, v: { x: v.W - SB, y: vyy, w: SB, h: vh, track: [v.rowsTop, v.rowsH], range: mv, on: ch > v.rowsH } };
   }
   // The row whose bottom edge is under the point (to drag its height), or null.
   edgeAt(pt) {
     const v = this.view();
     if (pt.y < RULER || pt.y > v.H - SB || pt.x > v.W - SB) return null;
-    return this.rows().find(r => Math.abs(pt.y - (r.y + r.h)) <= EDGE && r.y + r.h > RULER) || null;
+    return this.rows().find(r => Math.abs(pt.y - (r.y + r.h)) <= EDGE && r.y + r.h > r.top + EDGE) || null;
   }
   xOf(t) { return LABEL_W + (t - this.scroll) * this.pps; }
   tOf(x) { return Math.max(0, this.scroll + (x - LABEL_W) / this.pps); }
@@ -116,7 +128,8 @@ export class TimelineView {
 
     const rows = this.rows(), bottom = H - SB;
     c.save(); c.beginPath(); c.rect(0, RULER, W, bottom - RULER); c.clip();          // rows scroll under the ruler
-    rows.forEach((r, i) => { c.fillStyle = i % 2 ? C.rowAlt : C.row; c.fillRect(0, r.y, W, r.h); c.fillStyle = C.line; c.fillRect(0, r.y + r.h - 1, W, 1); });
+    rows.forEach((r, i) => { const v = this.visible(r, bottom); if (!v) return; c.fillStyle = i % 2 ? C.rowAlt : C.row; c.fillRect(0, v[0], W, v[1] - v[0]); if (r.y + r.h - 1 >= v[0]) { c.fillStyle = C.line; c.fillRect(0, r.y + r.h - 1, W, 1); } });
+    if (this.pinH()) { c.fillStyle = '#333'; c.fillRect(0, RULER + this.pinH() - 1, W, 1); }      // where the pinned songs end
     c.restore();
 
     // beat grid and seconds
@@ -131,8 +144,10 @@ export class TimelineView {
     }
     // clips and keyframes
     for (const r of rows) {
-      const t = r.track;
-      if (r.y > bottom || r.y + r.h < RULER) continue;
+      const t = r.track, vis = this.visible(r, bottom);
+      if (!vis) continue;
+      c.save(); c.beginPath(); c.rect(LABEL_W, vis[0], W - LABEL_W - SB, vis[1] - vis[0]); c.clip();
+      try {
       if (t.kind === 'audio') {
         for (const clip of t.audioClips) {
           const x0 = this.xOf(clip.start), x1 = this.xOf(clip.start + clip.duration);
@@ -183,6 +198,7 @@ export class TimelineView {
           c.fillStyle = '#fff'; c.fillRect(x + 10, ty, w, 16); c.fillStyle = '#000'; c.fillText(txt, x + 14, ty + 12);
         }
       }
+      } finally { c.restore(); }
     }
     // markers and playhead
     for (const m of tl.markers) { const x = this.xOf(m.time); c.fillStyle = C.marker; c.fillRect(Math.round(x), RULER, 1, bottom - RULER); }
@@ -208,16 +224,26 @@ export class TimelineView {
     c.fillStyle = C.dim; c.fillText(grid ? `${grid.bpm.toFixed(1)} BPM` : 'Tracks', 8, 16);
     c.save(); c.beginPath(); c.rect(0, RULER, LABEL_W, bottom - RULER); c.clip();
     for (const r of rows) {
+      const vis = this.visible(r, bottom);
+      if (!vis) continue;
+      c.save(); c.beginPath(); c.rect(0, vis[0], LABEL_W, vis[1] - vis[0]); c.clip();
+      c.fillStyle = C.labels; c.fillRect(0, vis[0], LABEL_W - 1, vis[1] - vis[0]);
       c.fillStyle = C.line; c.fillRect(0, r.y + r.h - 1, LABEL_W, 1);
       const t = r.track, selSurface = this.surfaceOf(t) === ed.sel.surface;
       c.fillStyle = t.muted ? C.dim : selSurface ? C.accent : C.text;
       c.fillText(ellipsis(c, trackLabel(show, t), LABEL_W - 58), 8, r.y + r.h / 2 + 4);
       c.fillStyle = t.muted ? '#fff' : C.dim; c.fillText('M', LABEL_W - 36, r.y + r.h / 2 + 4);
       if (t.kind === 'param') { c.fillStyle = C.dim; c.fillText('×', LABEL_W - 18, r.y + r.h / 2 + 4); }
+      c.restore();
     }
     c.restore();
-    if (!rows.some(r => r.track.kind === 'param'))
-      { c.fillStyle = C.dim; c.fillText('No animation yet: press the keyframe button next to any setting to set a keyframe at the playhead.', LABEL_W + 12, (rows.length ? rows[rows.length - 1].y + rows[rows.length - 1].h : RULER) + 18); }
+    if (!rows.some(r => r.track.kind === 'param')) {
+      const any = tl.tracks.some(t => t.kind === 'param'), custom = typeof this.ws === 'number';
+      const msg = !any ? 'No animation yet: press the keyframe button next to any setting to set a keyframe at the playhead.'
+        : custom ? 'This workspace is empty: in All, right-click the name of a row to add it here.' : 'Nothing animated of this kind yet.';
+      c.fillStyle = C.dim; c.fillText(msg, LABEL_W + 12, RULER + this.pinH() + 22);
+    }
+    this.renderTabs();
 
     if (this.drag?.kind === 'box') {                                 // Shift-drag: the box being drawn round keys
       const d = this.drag; c.strokeStyle = '#fff'; c.setLineDash([4, 3]); c.lineWidth = 1;
@@ -239,8 +265,8 @@ export class TimelineView {
   // A parameter clip under the point, and which part: its 'header' (move), right 'edge' (stretch), left 'start' (trim) or 'body'.
   clipAt(pt) {
     if (pt.y < RULER || pt.y > this.view().H - SB || pt.x < LABEL_W) return null;
-    const r = this.rows().find(r => r.track.kind === 'param' && pt.y >= r.y && pt.y < r.y + r.h);
-    if (!r) return null;
+    const r = this.rowAt(pt.y);
+    if (!r || r.track.kind !== 'param') return null;
     for (const clip of r.track.clips) {
       const x0 = this.xOf(clip.start), x1 = this.xOf(clip.start + clip.duration);
       if (pt.x < x0 - 5 || pt.x > x1 + 5) continue;
@@ -253,7 +279,7 @@ export class TimelineView {
   audioAt(pt) {
     if (pt.y < RULER || pt.y > this.view().H - SB) return null;
     for (const r of this.rows()) {
-      if (r.track.kind !== 'audio' || pt.y < r.y || pt.y >= r.y + r.h) continue;
+      if (r.track.kind !== 'audio' || pt.y < Math.max(r.y, r.top) || pt.y >= r.y + r.h) continue;
       for (const clip of r.track.audioClips) {
         const x0 = this.xOf(clip.start), x1 = this.xOf(clip.start + clip.duration);
         if (pt.x < x0 - 4 || pt.x > x1 + 4) continue;
@@ -266,7 +292,7 @@ export class TimelineView {
   keyAt(pt) {
     if (pt.y < RULER || pt.y > this.view().H - SB) return { row: null, key: null };
     for (const r of this.rows()) {
-      if (r.track.kind !== 'param' || pt.y < r.y || pt.y >= r.y + r.h) continue;
+      if (r.track.kind !== 'param' || pt.y < Math.max(r.y, r.top) || pt.y >= r.y + r.h) continue;
       let best = null, bd = 8;
       const tall = !!this.curve(r);
       for (const k of keysOf(r.track)) {
@@ -287,7 +313,7 @@ export class TimelineView {
       return;
     }
     if (p.x >= v.W - SB && p.y >= RULER) {                           // the right one
-      if (b.v.on && (p.y < b.v.y || p.y > b.v.y + b.v.h)) this.vy = (p.y - RULER - b.v.h / 2) / Math.max(1, v.rowsH - b.v.h) * b.v.range;
+      if (b.v.on && (p.y < b.v.y || p.y > b.v.y + b.v.h)) this.vy = (p.y - v.rowsTop - b.v.h / 2) / Math.max(1, v.rowsH - b.v.h) * b.v.range;
       this.clampScroll();
       this.drag = { kind: 'vbar', grab: p.y - this.bars().v.y };
       return;
@@ -296,7 +322,7 @@ export class TimelineView {
     if (edge && e.button === 0) { this.drag = { kind: 'height', track: edge.track, y: p.y, h: edge.h }; return; }   // a row's bottom edge: its height
     if (p.y < RULER && p.x >= LABEL_W) { this.drag = { kind: 'scrub' }; ed.seek(this.tOf(p.x)); return; }
     if (p.x < LABEL_W) {                                              // labels: mute (M), delete (x), or select the surface
-      const r = this.rows().find(r => p.y >= r.y && p.y < r.y + r.h);
+      const r = this.rowAt(p.y);
       if (!r) return;
       if (p.x > LABEL_W - 42 && p.x < LABEL_W - 26) { r.track.muted = !r.track.muted; ed.commit(); return; }
       if (r.track.kind === 'param' && p.x >= LABEL_W - 24) { removeTrack(ed.show, r.track); ed.sel.key = null; ed.commit(); ed.refreshPanels(); return; }
@@ -347,6 +373,7 @@ export class TimelineView {
       const [xa, xb, ya, yb] = [Math.min(d.x0, d.x1), Math.max(d.x0, d.x1), Math.min(d.y0, d.y1), Math.max(d.y0, d.y1)], inBox = [];
       for (const r of this.rows()) if (r.track.kind === 'param') for (const k of keysOf(r.track)) {
         const x = this.xOf(k.time), y = this.keyY(r, k);
+        if (y < r.top) continue;                                     // (scrolled under the songs)
         if (x >= xa && x <= xb && y >= ya - 6 && y <= yb + 6) inBox.push({ track: r.track, clip: k.clip, key: k.key });
       }
       const all = [...d.before.filter(x => !inBox.some(y => y.key === x.key)), ...inBox];
@@ -371,7 +398,7 @@ export class TimelineView {
     }
     const v = this.view();
     if (this.drag.kind === 'hbar') { const w = this.bars().h.w; this.scroll = (p.x - this.drag.grab - LABEL_W) / Math.max(1, v.timeW - w) * this.bars().h.range; this.clampScroll(); return; }
-    if (this.drag.kind === 'vbar') { const h = this.bars().v.h; this.vy = (p.y - this.drag.grab - RULER) / Math.max(1, v.rowsH - h) * this.maxVy(); this.clampScroll(); return; }
+    if (this.drag.kind === 'vbar') { const h = this.bars().v.h; this.vy = (p.y - this.drag.grab - v.rowsTop) / Math.max(1, v.rowsH - h) * this.maxVy(); this.clampScroll(); return; }
     if (this.drag.kind === 'height') { this.setHeight(this.drag.track, this.drag.h + p.y - this.drag.y); return; }
     const sa = ed.sel.audio;
     if (sa && (this.drag.kind === 'audioMove' || this.drag.kind.startsWith('trim-'))) {
@@ -432,6 +459,16 @@ export class TimelineView {
     e.preventDefault();
     const p = this.local(e), ed = this.ed, { row, key } = this.keyAt(p), hit = key ? null : this.clipAt(p), time = this.tOf(p.x);
     const items = [], done = () => { ed.commit(); ed.refreshPanels(); };
+    const named = p.x < LABEL_W && p.y > RULER ? this.rowAt(p.y) : null;
+    if (named) {                                                    // a row's name: your workspaces
+      if (named.track.kind !== 'param') return;
+      const path = named.track.path, mine = ed.show.workspaces || [];
+      for (const w of mine) items.push([`${w.tracks.includes(path) ? '✓' : '   '} In “${w.name}”`, () => { toggleInWorkspace(ed.show, w.id, path); ed.commit(); }]);
+      items.push(['New workspace with this row…', () => { const w = addWorkspace(ed.show); toggleInWorkspace(ed.show, w.id, path); ed.commit(); this.showWorkspace(w.id, true); }]);
+      items.push(null, ['Delete this row (its animation)', () => { removeTrack(ed.show, named.track); ed.selectKey(null); done(); }]);
+      this.menu(e, items);
+      return;
+    }
     const canPaste = ed.clipboard?.kind === 'keys' || ed.clipboard?.kind === 'clip';
     const paste = tr => [['Paste here', () => { ed.pasteTimeline(ed.snap ? snapTime(ed.show, time, 8 / this.pps) : time, tr); }],
                          ['Paste at the same time as the copy', () => { ed.pasteTimeline(0, tr, true); }]];
@@ -459,6 +496,11 @@ export class TimelineView {
       }]);
       if (canPaste) items.push(...paste(hit.track));
     } else return;
+    this.menu(e, items);
+  }
+
+  // A small menu at the mouse: items = [[label, action] | null (a line)].
+  menu(e, items) {
     const menu = el('div', { class: 'menu', style: { left: `${e.clientX}px`, top: `${e.clientY}px` } },
       ...items.map(it => it ? el('button', { text: it[0], on: { click: () => { close(); it[1](); } } }) : el('div', { class: 'menu-sep' })));
     const close = () => { menu.remove(); removeEventListener('pointerdown', outside, true); };
@@ -468,6 +510,38 @@ export class TimelineView {
     if (b.bottom > innerHeight) menu.style.top = `${Math.max(4, innerHeight - b.height - 4)}px`;
     if (b.right > innerWidth) menu.style.left = `${Math.max(4, innerWidth - b.width - 4)}px`;
     setTimeout(() => addEventListener('pointerdown', outside, true));
+  }
+
+  // ---- the workspace tabs (above the timeline)
+  showWorkspace(id, rename = false) { this.ws = id; this.vy = 0; this.tabsSig = null; this.renderTabs(); if (rename) this.renameTab(id); }
+  renderTabs() {
+    const bar = this.tabs, show = this.ed.show;
+    if (!bar) return;
+    if (typeof this.ws === 'number' && !show.workspaces?.some(w => w.id === this.ws)) this.ws = 'all';      // (deleted, or undone)
+    const sig = JSON.stringify([this.ws, show.workspaces?.map(w => [w.id, w.name]) || []]);
+    if (sig === this.tabsSig) return;
+    this.tabsSig = sig;
+    const tab = (id, name, custom) => {
+      const b = el('button', { class: 'ws' + (this.ws === id ? ' on' : '') + (custom ? ' custom' : ''), text: name, 'data-ws': id, title: custom ? 'Your workspace: double-click to rename, right-click for more' : `Show ${name === 'All' ? 'every row' : `only the ${name.toLowerCase()} rows`}`,
+        on: { click: () => this.showWorkspace(id) } });
+      if (custom) {
+        b.addEventListener('dblclick', () => this.renameTab(id));
+        b.addEventListener('contextmenu', e => { e.preventDefault(); this.menu(e, [['Rename', () => this.renameTab(id)], ['Delete this workspace (not its animation)', () => { removeWorkspace(show, id); this.ed.commit(); this.showWorkspace('all'); }]]); });
+      }
+      return b;
+    };
+    bar.replaceChildren(...BUILTIN_WORKSPACES.map(w => tab(w.id, w.name, false)), el('span', { class: 'sep' }), ...(show.workspaces || []).map(w => tab(w.id, w.name, true)),
+      el('button', { class: 'ws add', text: '+ Workspace', title: 'A workspace of your own: then right-click the names of the rows you want in it', on: { click: () => { const w = addWorkspace(show); this.ed.commit(); this.showWorkspace(w.id, true); } } }));
+  }
+  renameTab(id) {
+    const w = this.ed.show.workspaces?.find(w => w.id === id), b = this.tabs?.querySelector(`[data-ws="${id}"]`);
+    if (!w || !b) return;
+    const box = el('input', { type: 'text', value: w.name, class: 'ws-name', 'aria-label': 'Workspace name' });
+    b.replaceWith(box); box.focus(); box.select();
+    let done = false;
+    const finish = ok => { if (done) return; done = true; if (ok && box.value.trim()) { w.name = box.value.trim().slice(0, 60); this.ed.commit(); } this.tabsSig = null; this.renderTabs(); };
+    box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); });
+    box.addEventListener('blur', () => finish(true));
   }
 
   wheel(e) {

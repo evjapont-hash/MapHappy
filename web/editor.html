@@ -93,6 +93,8 @@
   #splitH::after { left: 0; right: 0; top: 3px; height: 2px; }
   body.resizing, body.resizing * { user-select: none; }
   .viewbar .zoom { min-width: 58px; font-variant-numeric: tabular-nums; }
+  .viewbar.zoombar { top: auto; bottom: 10px; }
+  .viewbar button.on, .viewbar button.on:hover:not(:disabled) { background: #fff; color: #000; }
   .item.multi, .item.multi:hover { background: #2e2e2e; color: #fff; }
 
   /* side panel */
@@ -168,12 +170,19 @@
   .viewbar button { background: rgba(0, 0, 0, 0.88); }
 
   /* timeline */
-  #timelinewrap { border-top: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
-  .tlbar { display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px; background: var(--surface); border-bottom: 1px solid var(--border); flex: none; }
+  #timelinewrap { border-top: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); }
+  .tlbar { display: flex; align-items: center; gap: 6px; height: 42px; overflow: hidden; padding: 0 10px; background: var(--surface); border-bottom: 1px solid var(--border); flex: none; }
   .tlbar .hint { margin: 0 0 0 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .tlbar .sep { height: 20px; margin: 0 6px; }
   .tlbar label, .tlbar button { white-space: nowrap; flex: none; }
   #play { min-width: 86px; }
+  .wsbar { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 10px; background: var(--surface); border-bottom: 1px solid var(--border); flex: none; overflow-x: auto; scrollbar-width: none; }
+  .wsbar .ws { height: 22px; padding: 0 9px; font-size: 12px; background: transparent; border-color: transparent; color: var(--text-2); }
+  .wsbar .ws:hover:not(:disabled) { background: var(--hover); color: var(--text); border-color: transparent; }
+  .wsbar .ws.on, .wsbar .ws.on:hover:not(:disabled) { background: #fff; color: #000; }
+  .wsbar .ws.add { color: var(--muted); }
+  .wsbar .sep { height: 14px; margin: 0 6px; }
+  .wsbar .ws-name { height: 22px; width: 140px; font-size: 12px; }
   #timeline { flex: 1; width: 100%; min-height: 0; display: block; touch-action: none; }
 
   /* overlays */
@@ -238,7 +247,8 @@
   <section id="stagewrap" aria-label="Stage">
     <canvas id="stage"></canvas>
     <canvas id="overlay"></canvas>
-    <div class="viewbar"><button id="snapStage" class="iconbtn on" title="Snapping: corners and edges snap to other surfaces and to the stage's edges and centre (hold Alt to drag freely)" aria-label="Snapping" aria-pressed="true"><span data-icon="magnet"></span></button><button id="zoomOut" class="iconbtn" title="Zoom out (-)" aria-label="Zoom out"><span data-icon="minus"></span></button><button id="zoomFit" class="zoom" title="Fit the whole picture in view">100%</button><button id="zoomIn" class="iconbtn" title="Zoom in (+). Or scroll on the stage; drag an empty part (or with the middle button) to move around." aria-label="Zoom in"><span data-icon="plus"></span></button><button id="viewInput" title="Choose which part of the picture the selected surface shows"><span data-icon="crop"></span>Edit input region</button></div>
+    <div class="viewbar zoombar"><button id="snapStage" class="iconbtn on" title="Snapping: corners and edges snap to other surfaces and to the stage's edges and centre (hold Alt to drag freely)" aria-label="Snapping" aria-pressed="true"><span data-icon="magnet"></span></button><button id="zoomOut" class="iconbtn" title="Zoom out (-)" aria-label="Zoom out"><span data-icon="minus"></span></button><button id="zoomFit" class="zoom" title="Fit the whole picture in view">100%</button><button id="zoomIn" class="iconbtn" title="Zoom in (+). Or scroll on the stage; drag an empty part (or with the middle button) to move around." aria-label="Zoom in"><span data-icon="plus"></span></button></div>
+    <div class="viewbar"><button id="viewInput" title="Choose which part of the picture the selected surface shows"><span data-icon="crop"></span>Edit input region</button></div>
   </section>
   <div id="splitV" class="splitter" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" tabindex="0"></div>
   <div id="splitH" class="splitter" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" tabindex="0"></div>
@@ -252,6 +262,7 @@
       <button id="split" class="ghost" title="Split the song clip at the playhead (S). Drag a song clip to move it, drag its ends to trim it, Delete removes it."><span data-icon="scissors"></span>Split song</button>
       <span class="hint">Drag a keyframe up or down to change its value · double-click a row to add one · drag a row's bottom edge to resize it</span>
     </div>
+    <div id="wsbar" class="wsbar" role="tablist" aria-label="Timeline workspaces"></div>
     <canvas id="timeline"></canvas>
   </section>
 </main>
@@ -273,6 +284,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>S</kbd> save · <kbd>B</kbd> blackout</li>
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> copy / paste the selected surface · <kbd>Delete</kbd> or <kbd>Backspace</kbd> deletes what is selected (surface, mask, keyframe or song clip)</li>
     <li>Stage: scroll to zoom in, drag an empty part (or with the middle mouse button) to move around, <kbd>+</kbd> / <kbd>-</kbd> zoom, click the % to fit it again.</li>
+    <li>Workspaces: the tabs above the timeline show only some rows (the songs always stay at the top). <i>+ Workspace</i> makes your own: right-click a row's name to put it in one; double-click a workspace to rename it.</li>
     <li>Keyframes: <kbd>Shift</kbd>- or <kbd>Ctrl</kbd>-click to select several, or <kbd>Shift</kbd>-drag a box round them; <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> copy them and paste them at the playhead (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>: at the same time as the copy). To paste onto another surface, select it (or click one of its rows) first. <kbd>Delete</kbd> deletes them.</li>
     <li>Clips: drag a clip's header to move it, its right edge to stretch it (its keyframes then loop) and its left edge to move its start. Click a clip's header, then <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> copies it, onto another surface too. Right-click a clip to duplicate it, make a ghost copy (it shares the keyframes: change one, both change) or delete it; right-click an empty spot to make a new clip.</li>
     <li>Timeline: drag a keyframe sideways to change its time and up or down to change its value (<kbd>Shift</kbd>: only the value). Drag a row's bottom edge to make it taller or shorter; drag the scroll bars, or scroll over the track names to scroll up and down.</li>
