@@ -67,7 +67,7 @@ test('reading a timeline keeps ghost clips sharing their keyframes, and skips da
 });
 
 test('parameters: the same table, ranges and paths as the desktop app', () => {
-  assert.equal(PARAMS.size, 59);
+  assert.equal(PARAMS.size, 61);                                   // (as Params.h: 59, plus Picture and Lyric line)
   assert.equal(cleanValue('opacity', 5), 1); assert.equal(cleanValue('visible', true), 1); assert.equal(cleanValue('visible', 0.2), 0);
   assert.equal(cleanValue('nope', 1), null); assert.equal(cleanValue('hue', NaN), null);
   assert.deepEqual(parsePath('surface/12/posX'), { id: 12, key: 'posX' }); assert.equal(parsePath('audio/1'), null);

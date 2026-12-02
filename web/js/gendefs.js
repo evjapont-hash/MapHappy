@@ -14,7 +14,7 @@ export const GEN_TYPES = [
     b('showResolution', 'Show resolution', true), b('sweep', 'Moving line', true), c('accent', 'Accent', 1, 0.6, 0)] },
   { type: 'grid', label: 'Grid', params: [i('columns', 'Columns', 1, 128, 16), i('rows', 'Rows', 1, 128, 9), f('thickness', 'Line width (px)', 1, 64, 3),
     c('lineColor', 'Lines', 1, 1, 1), c('background', 'Background', 0, 0, 0), f('scrollX', 'Scroll X', -8, 8, 0), f('scrollY', 'Scroll Y', -8, 8, 0)] },
-  { type: 'text', label: 'Text', params: [t('text', 'Text', 'HELLO'), ch('font', 'Font', ['sans', 'pixel'], 'sans'), ch('align', 'Align', ['left', 'center', 'right'], 'center'),
+  { type: 'text', label: 'Text', params: [t('text', 'Text', 'HELLO'), b('lyrics', 'One line at a time (lyrics)', false), ch('font', 'Font', ['sans', 'pixel'], 'sans'), ch('align', 'Align', ['left', 'center', 'right'], 'center'),
     f('size', 'Size', 0.02, 1, 0.25), f('posY', 'Height on picture', 0, 1, 0.5), c('color', 'Colour', 1, 1, 1), c('background', 'Background', 0, 0, 0), f('scroll', 'Scroll', -2, 2, 0)] },
   { type: 'solid', label: 'Solid Colour', params: [c('color', 'Colour', 1, 0.5, 0)] },
   { type: 'gradient', label: 'Gradient', params: [c('colorA', 'From', 0.05, 0.1, 0.6), c('colorB', 'To', 1, 0.3, 0.5), ch('style', 'Style', ['linear', 'radial'], 'linear'),

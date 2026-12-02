@@ -82,6 +82,22 @@ struct Project {
     }
     Surface* selected() { return find(selectedSurfaceId); }
 
+    // The picture a surface shows now: the one its Picture keyframes pick, else its own.
+    int pictureOf(const Surface& s) const {
+        const int k = (int)std::lround(s.picture);
+        return (k >= 1 && media.find(k)) ? k : s.mediaId;
+    }
+    // A Text picture shown one line at a time (lyrics) shows the Lyric line of the front-most surface showing it.
+    void applyTextLines() {
+        for (auto& m : media.items) {
+            GeneratorSource* g = m->generator();
+            if (!g || g->settings.type != GenType::Text) continue;
+            for (const Surface& s : surfaces) if (isShown(s) && pictureOf(s) == m->id) { g->showLine = (int)std::lround(s.textLine); break; }
+        }
+    }
+    // Moves the media on (after the timeline has set this moment's values).
+    void updateMedia(double dt) { applyTextLines(); media.update(dt); }
+
     // Is the surface drawn? Its own Visible switch, and that of every folder it is inside.
     bool isShown(const Surface& s) const { return s.visible && folderShown(s.folderId); }
 

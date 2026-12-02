@@ -186,7 +186,7 @@ private:
             uint32_t n = (uint32_t)(kDt * kAudioRate);
             while (n > 0) { uint32_t c = std::min<uint32_t>(n, 480); mixer.render(out.data(), c); if (capturing) captured.insert(captured.end(), out.begin(), out.begin() + c * 2); n -= c; }
         }
-        project->media.update(kDt);
+        project->updateMedia(kDt);
         renderer->renderStage(stage, *project);
         if (outCtl) outCtl->update(*project, stage);
 

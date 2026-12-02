@@ -300,6 +300,30 @@ public:
         return nextClipId_ - 1;
     }
 
+    // A keyframe at timeline time `t` (making the track's first clip if there is none): in the clip that starts at or before
+    // it, which grows to reach it. A key within half a frame of an existing one replaces it. Returns false if impossible.
+    bool setKeyAt(int trackId, double t, float v, Interp interp) {
+        Track* tr = findTrack(trackId);
+        if (!tr || tr->kind != TrackKind::Param) return false;
+        t = std::max(0.0, t);
+        Clip* c = nullptr;
+        for (Clip& x : tr->clips) if (x.start <= t + 1e-9) c = &x;
+        if (!c) {
+            if (!tr->clips.empty()) return false;                    // (before the first clip: drag that clip instead)
+            Clip nc; nc.id = nextClipId_++; nc.name = "Clip-" + std::to_string(nc.id); nc.start = 0.0; nc.duration = 1.0 / kTimelineFps;
+            nc.data = std::make_shared<ClipData>();
+            tr->clips.push_back(nc); c = &tr->clips.back();
+        }
+        const double local = t - c->start;
+        auto& keys = c->data->keys;
+        for (Keyframe& k : keys) if (std::fabs(k.t - local) < 0.5 / kTimelineFps) { k.v = v; k.interp = interp; return true; }
+        Keyframe k; k.t = local; k.v = v; k.interp = interp;
+        keys.insert(std::upper_bound(keys.begin(), keys.end(), local, [](double a, const Keyframe& b) { return a < b.t; }), k);
+        c->duration = std::max(c->duration, local);
+        extendTo(c->end());
+        return true;
+    }
+
     // Copies a clip into the next free spot after it. A ghost copy shares the original's keyframes.
     int duplicateClip(int trackId, int clipId, bool ghost) {
         Track* tr = findTrack(trackId);

@@ -122,6 +122,8 @@ private:
     std::string valueText(const ParamInfo& pi, float v) const {
         char b[32];
         if (pi.isBool) return v >= 0.5f ? "On" : "Off";
+        if (pi.step && pi.key == "picture") { const int id = (int)std::lround(v); const MediaItem* m = id >= 1 ? proj_.media.find(id) : nullptr; return m ? m->name : std::string("(its own picture)"); }
+        if (pi.step) { std::snprintf(b, sizeof(b), "%d", (int)std::lround(v)); return b; }
         if (pi.percent) std::snprintf(b, sizeof(b), "%.0f%%", v * 100.0f);
         else if (pi.degrees) std::snprintf(b, sizeof(b), "%.1f deg", v);
         else            std::snprintf(b, sizeof(b), "%.2f", v);
@@ -882,10 +884,17 @@ private:
         double lo = (k > 0) ? keys[k - 1].t : 0.0, hi = (k + 1 < (int)keys.size()) ? keys[k + 1].t : c.duration;
         double t = keys[k].t;
         if (commitDouble("Time", t)) { keys[k].t = std::max(lo, std::min(hi, t)); dirty(); }
+        if (pi.key == "picture") {                                       // a picture: chosen from the media
+            if (ImGui::BeginCombo("Picture", valueText(pi, keys[k].v).c_str())) {
+                for (auto& m : proj_.media.items) if (ImGui::Selectable(m->name.c_str(), (int)std::lround(keys[k].v) == m->id)) { keys[k].v = (float)m->id; dirty(); }
+                ImGui::EndCombo();
+            }
+        } else {
         double val = pi.percent ? keys[k].v * 100.0 : keys[k].v;
-        if (commitDouble(pi.percent ? "Value %" : "Value", val, "%.2f")) {
+        if (commitDouble(pi.percent ? "Value %" : "Value", val, pi.step ? "%.0f" : "%.2f")) {
             double nv = pi.percent ? val / 100.0 : val;
-            keys[k].v = (float)std::max((double)pi.min, std::min((double)pi.max, nv)); dirty();
+            keys[k].v = (float)std::max((double)pi.min, std::min((double)pi.max, pi.step ? std::round(nv) : nv)); dirty();
+        }
         }
         int cur = (int)keys[k].interp;
         const char* names[] = {"Linear", "Smooth", "Hold"};

@@ -1,7 +1,7 @@
 // The MapHappy web editor: build a projection-mapping show in the browser, then publish it with the web player.
 // Plain JavaScript + WebGL 2: the stage is drawn by the same renderer (and shaders) as the player and the desktop app.
 import { makeTarget } from '../gl.js';
-import { readShow, writeShow, emptyShow, applyTimeline, PresetPlayer, capturePreset } from '../show.js';
+import { readShow, writeShow, emptyShow, applyTimeline, applyTextLines, pictureOf, textLine, PresetPlayer, capturePreset } from '../show.js';
 import { buildMedia, createSource } from '../media.js';
 import { Renderer } from '../renderer.js';
 import { ShowClock } from '../clock.js';
@@ -145,6 +145,21 @@ class Editor {
     this.commit();
     return true;
   }
+  // Tap-along lyrics: a Lyric line keyframe at the playhead on the selected surface: the line after the last one, or a gap.
+  tapLyric(gap) {
+    const s = this.selected();
+    if (!s) { this.status('Select the surface with the lyrics first.'); return; }
+    const at = this.clock.time, track = ops.findTrack(this.show, ops.trackPath(s.id, 'textLine'));
+    let last = 0;                                                     // the last line keyed before now (gaps don't count)
+    if (track) for (const k of ops.keysOf(track)) if (k.time < at - 0.5 / 60 && k.key.v >= 0.5) last = Math.round(k.key.v);
+    const line = gap ? 0 : last + 1;
+    ops.setKey(this.show, s.id, 'textLine', at, line, 'hold');
+    s.p.textLine = line;
+    this.commit();
+    const m = this.show.mediaList.find(x => x.id === pictureOf(this.show, s)), text = m?.type === 'text' ? textLine(m.params?.text, line) : '';
+    this.status(line === 0 ? 'Gap' : `Line ${line}${text ? `: ${text}` : m?.type === 'text' ? ' (past the last line)' : ' (this surface\'s picture isn\'t a Text)'}`);
+  }
+
   // ---- the timeline's selection: keyframes (several, with Shift / Ctrl), or one clip
   // sel.keys = [{ track, clip, key }]; sel.key = the one clicked last, as { track, clip, index, key }; sel.clip = { track, clip }
   selectedKeys() { return this.sel.keys?.length ? this.sel.keys : this.sel.key ? [{ track: this.sel.key.track, clip: this.sel.key.clip, key: this.sel.key.key || this.sel.key.clip.keys[this.sel.key.index] }] : []; }
@@ -370,6 +385,7 @@ class Editor {
     const t = Math.max(0, this.clock.time);
     this.player.update(dt);
     applyTimeline(this.show, t);
+    applyTextLines(this.show);                                  // lyrics: the line of this moment
     for (const m of this.show.media.values()) m.update(dt);
     this.renderer.renderStage(this.stageRT, this.show);
     if (this.outputs) this.output.postMessage(frameMessage(this.show, t, this.blackout));   // the output window shows exactly this
@@ -489,6 +505,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'ArrowRight') ed.seek(ed.clock.time + (e.shiftKey ? 1 : 1 / 30));
   else if (k === 'm') { ops.addMarker(ed.show, ed.clock.time); ed.commit(); }
   else if (k === 'b') ed.blackout = !ed.blackout;
+  else if (k === 't') ed.tapLyric(e.shiftKey);
   else if (e.key === '+' || e.key === '=') ed.stageView.zoomBy(1.25);
   else if (e.key === '-' || e.key === '_') ed.stageView.zoomBy(1 / 1.25);
   else if (k === 's') ed.splitSong();

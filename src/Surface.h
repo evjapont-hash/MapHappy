@@ -146,6 +146,10 @@ struct Surface {
     float tintR = 1.0f, tintG = 1.0f, tintB = 1.0f;
     float hue = 0.0f;                                         // degrees around the colour wheel
     float saturation = 1.0f, contrast = 1.0f, brightness = 0.0f;
+    // Picture over time: keyframes on these pick another picture (a media id; 0 = mediaId) and, for a Text picture shown
+    // one line at a time (lyrics), which of its lines (1 = the first; 0 = none, a gap)
+    float picture = 0.0f;
+    float textLine = 1.0f;
 
     // ---- Line: its points on the stage (two or more, joined in order; closed = the last joins the first, an outline)
     //      and its width (a fraction of the stage height). The picture runs along it, from the first point to the last.

@@ -487,6 +487,35 @@ try {
     await drag(overlay, onStage({ x: 0.5, y: 0.5 }), onStage({ x: 0.5, y: 0.6 }));
     expect('dragging the line moves it', near(l.linePts[0].y, 0.6, 0.005) && near(l.linePts[1].y, 0.6, 0.005)); }
 
+  // ---- a picture over time, and lyrics with tap-along
+  { ed.newShow(); const s = ed.selected(); s.out = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+    const gen = await import('../js/gendefs.js'), media = await import('../js/media.js');
+    const addGen = (id, type, params, w = 16, h = 16) => { const e = gen.newGeneratorEntry(id, type, type); e.width = w; e.height = h; Object.assign(e.params, params); ed.show.mediaList.push(e); ed.show.media.set(id, media.createSource(ed.gl, e, ed.files.resolve, () => {})); return e; };
+    addGen(2, 'solid', { color: [1, 0, 0, 1] }); addGen(3, 'solid', { color: [0, 0, 1, 1] });
+    s.media = 2; ed.commit(); ed.select(s.id); await frames(2);
+    const pictureRow = () => [...doc.querySelectorAll('#panel .row')].find(r => r.querySelector('label')?.textContent === 'Picture');
+    ed.seek(0); click(pictureRow().querySelector('button.key')); await frames(1);
+    expect('the diamond next to Picture starts a picture over time', !!ops.findTrack(ed.show, ops.trackPath(s.id, 'picture')));
+    ed.seek(2); await frames(1);
+    const pick = pictureRow().querySelector('select'); pick.value = '3'; pick.dispatchEvent(new win.Event('change')); await frames(2);
+    ed.seek(1); await frames(3); const before = stagePixel(0.5, 0.5);
+    ed.seek(3); await frames(3); const after = stagePixel(0.5, 0.5);
+    expect('...then choosing another picture later keyframes it: red at first, blue from 2 s', before.r > 200 && before.b < 50 && after.b > 200 && after.r < 50);
+    expect('...and the surface keeps its own picture too', s.media === 2);
+    // lyrics
+    const words = addGen(4, 'text', { text: 'one\ntwo\nthree', lyrics: true }, 256, 64);
+    ops.removeTrack(ed.show, ops.findTrack(ed.show, ops.trackPath(s.id, 'picture'))); s.p.picture = 0; s.media = 4; ed.commit(); ed.select(0); ed.select(s.id); await frames(2);
+    expect('a lyrics Text picture shows a Lyric line setting in the inspector', [...doc.querySelectorAll('#panel .row')].some(r => r.querySelector('label')?.textContent === 'Lyric line'));
+    const T = (shift = false) => press('t', 'KeyT', { shiftKey: shift });
+    ed.seek(1); T(); ed.seek(2); T(); ed.seek(3); T(true); ed.seek(4); T(); await frames(2);
+    const keys = ops.keysOf(ops.findTrack(ed.show, ops.trackPath(s.id, 'textLine'))).map(k => [k.time, k.key.v]);
+    expect('tap-along: T keys the next line, Shift+T a gap, and after a gap it goes on', JSON.stringify(keys.map(k => k[1])) === '[1,2,0,3]' && near(keys[1][0], 2, 1e-6));
+    ed.seek(2.5); await frames(2);
+    expect('...and the Text shows that line', ed.show.media.get(4).madeLine === 2);
+    press('z', 'KeyZ', { ctrlKey: true }); await frames(1);
+    expect('each tap is an undo step', ops.keysOf(ops.findTrack(ed.show, ops.trackPath(s.id, 'textLine'))).length === 3);
+    void words; }
+
   // ---- several surfaces into a folder at once
   { ed.newShow(); for (const sh of ['circle', 'triangle', 'quad']) ops.addSurface(ed.show, sh, 1);
     const f = ops.addFolder(ed.show, 'F'); ed.commit(); click(doc.querySelector('.tabs button[data-tab="surfaces"]')); await frames(2);

@@ -174,6 +174,19 @@ export function isShown(show, s) {
 }
 
 // Writes every unmuted track's value at `time` into the surfaces (the timeline drives what it animates).
+// The picture a surface shows now: the one its Picture keyframes pick, else its own (as the desktop app's Project::pictureOf).
+export function pictureOf(show, s) { const k = Math.round(s.p.picture || 0); return k >= 1 && show.media?.has(k) ? k : s.media; }
+// Line n (1 = the first) of a text, or '' (0, or past the end).
+export function textLine(text, n) { return n >= 1 ? (String(text ?? '').replace(/\r/g, '').split('\n')[n - 1] ?? '') : ''; }
+// A Text picture shown one line at a time (lyrics) shows the Lyric line of the front-most surface showing it.
+export function applyTextLines(show) {
+  for (const m of show.mediaList || []) {
+    if (m.type !== 'text') continue;
+    const src = show.media?.get(m.id), s = show.surfaces.find(x => isShown(show, x) && pictureOf(show, x) === m.id);
+    if (src && s) src.line = Math.round(s.p.textLine);
+  }
+}
+
 export function applyTimeline(show, time) {
   for (const s of show.surfaces) s.clock = time;                     // spins follow the show clock
   for (const t of paramTracks(show.timeline)) {
@@ -205,6 +218,7 @@ export class PresetPlayer {
         const to = cleanValue(key, raw);
         if (to === null) continue;
         const from = s.p[key];
+        if (d.isStep) { s.p[key] = to; continue; }                    // a picture or a lyric line: switched at once
         if (d.isBool) { if (to >= 0.5) s.p[key] = 1; else if (from >= 0.5) this.switches.push({ s, key }); }
         else if (from !== to) this.items.push({ s, key, from, to });
       }

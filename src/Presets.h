@@ -41,6 +41,7 @@ public:
                 if (!d || !d->appliesTo(*s) || !std::isfinite(kv.second)) continue;
                 const float to = d->format == ParamFormat::Bool ? (kv.second >= 0.5f ? 1.0f : 0.0f) : std::max(d->min, std::min(d->max, kv.second));
                 const float from = d->get(*s);
+                if (d->format == ParamFormat::Step) { d->set(*s, std::round(to)); continue; }     // a picture or a lyric line: switched at once
                 if (d->format == ParamFormat::Bool) {
                     // switching ON happens at the start (so its fade can be seen), OFF at the end (after it has faded)
                     if (to >= 0.5f) d->set(*s, 1.0f); else if (from >= 0.5f) switches_.push_back({ps.id, 0, d});

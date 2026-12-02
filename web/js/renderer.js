@@ -4,7 +4,7 @@
 import { compileProgram, makeTarget, destroyTarget, colMajor3 } from './gl.js';
 import { squareToQuad, invert3, effectiveOut, effectiveIn, linePath, objectModel, objectViewProjection, objectCameraDistance, mul4, spinAngle } from './math.js';
 import { builtinMesh, parseObj } from './mesh.js';
-import { isShown } from './show.js';
+import { isShown, pictureOf } from './show.js';
 import * as S from './shaders.gen.js';
 
 const SHAPE_CODE = { quad: 0, circle: 1, triangle: 2, line: 5, freeform: 4, object3d: 0 };
@@ -70,7 +70,7 @@ export class Renderer {
       const s = show.surfaces[i];
       if (!isShown(show, s) || s.p.opacity <= 0) continue;
       if (s.shape === 'freeform' && s.poly.length < 3) continue;
-      const src = show.media.get(s.media);
+      const src = show.media.get(pictureOf(show, s));       // (Picture keyframes may pick another)
       if (!src) continue;
       const eo = effectiveOut(s, aspect);
       let ei = effectiveIn(s, src.w / Math.max(1, src.h)), tex = src.tex;
@@ -133,7 +133,7 @@ export class Renderer {
     const gl = this.gl, aspect = stage.w / Math.max(1, stage.h), live = new Set();
     for (const s of show.surfaces) {
       if (s.shape !== 'object3d' || !isShown(show, s) || s.p.opacity <= 0) continue;
-      const src = show.media.get(s.media);
+      const src = show.media.get(pictureOf(show, s));       // (Picture keyframes may pick another)
       if (!src) continue;
       const eo = effectiveOut(s, aspect);
       const px = (a, b) => Math.hypot((a.x - b.x) * stage.w, (a.y - b.y) * stage.h);

@@ -941,7 +941,7 @@ private:
         const ParamDef* d = findParamDef(key);
         if (!d) return;
         const float scale = d->format == ParamFormat::Percent ? 100.0f : 1.0f;
-        const char* fmt = d->format == ParamFormat::Percent ? "%.0f%%" : d->format == ParamFormat::Degrees ? "%.1f deg" : "%.2f";
+        const char* fmt = d->format == ParamFormat::Percent ? "%.0f%%" : d->format == ParamFormat::Degrees ? "%.1f deg" : d->format == ParamFormat::Step ? "%.0f" : "%.2f";
         float v = d->get(s) * scale;
         const bool animated = isAnimated(s.id, key);
         ImGui::PushID(key);
@@ -1065,6 +1065,27 @@ private:
                     ImGui::PopID();
                 }
                 ImGui::EndCombo();
+            }
+            recordRect("combo:Source");
+            if (ImGui::BeginPopupContextItem("##sourcectx")) {           // Picture over time
+                if (ImGui::MenuItem("Change it over time (animate the Picture in the Conductor)", nullptr, false, !isAnimated(s.id, "picture"))) { s.picture = (float)s.mediaId; animateParam(s, "picture"); }
+                ImGui::EndPopup();
+            }
+            if (ImGui::IsItemHovered() && !ImGui::IsPopupOpen("##sourcectx")) ImGui::SetTooltip("Right-click to change the picture over time (keyframes in the Conductor pick one)");
+            const int now = proj_.pictureOf(s);
+            if (isAnimated(s.id, "picture") || now != s.mediaId) {
+                const MediaItem* shown = proj_.media.find(now);
+                ImGui::TextDisabled("Animated: shows \"%s\" now", shown ? shown->name.c_str() : "?");
+            }
+            const MediaItem* pic = proj_.media.find(now);
+            const GeneratorSource* g = pic ? pic->generator() : nullptr;
+            if (g && g->settings.type == GenType::Text && g->settings.num("lyrics") >= 0.5f) {      // lyrics: which line this surface shows
+                paramSlider(s, "textLine");
+                const std::string line = GeneratorSource::textLine(g->settings.text("text"), (int)std::lround(s.textLine));
+                ImGui::TextDisabled("%s", line.empty() ? "(nothing: a gap)" : line.c_str());
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+                ImGui::TextWrapped("Tap along: play the song and press T as each line starts (Shift+T: a gap).");
+                ImGui::PopStyleColor();
             }
             if (cur) {
                 float w = std::min(120.0f, ImGui::GetContentRegionAvail().x);
@@ -1276,6 +1297,7 @@ private:
         }
         if (ImGui::IsKeyPressed(ImGuiKey_Delete, false) || ImGui::IsKeyPressed(ImGuiKey_Backspace, false)) deleteSelected();
         if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) liveMode_ = !liveMode_;
+        if (!io.KeyCtrl && !io.KeyAlt && ImGui::IsKeyPressed(ImGuiKey_T, false)) tapLyric(io.KeyShift);
         if (liveMode_ && !io.KeyCtrl && !io.KeyAlt) {                  // 1..9, 0 (top row or keypad) play; with Shift they store
             for (int d = 0; d <= 9; d++) {
                 if (!ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_0 + d), false) && !ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_Keypad0 + d), false)) continue;
@@ -1290,6 +1312,30 @@ private:
         else if (ImGui::IsKeyPressed(ImGuiKey_Y, true)) redo();
         else if (ImGui::IsKeyPressed(ImGuiKey_C, false)) copySurface();
         else if (ImGui::IsKeyPressed(ImGuiKey_V, false)) pasteSurface();
+    }
+
+    // Tap-along: a Lyric line keyframe at the playhead on the selected surface: the line after the last one shown, or a gap.
+    void tapLyric(bool gap) {
+        Surface* s = proj_.selected();
+        if (!s) { toast("Select the surface with the lyrics first"); return; }
+        const std::string path = surfaceParamPath(s->id, "textLine");
+        Timeline& tl = proj_.timeline;
+        const double at = proj_.transport.time;
+        int last = 0;                                                // the last line keyed before now (gaps don't count)
+        if (const Track* t = tl.findTrackByPath(path))
+            for (const Clip& c : t->clips) for (const Keyframe& k : c.data->keys) if (c.start + k.t < at - 0.5 / kTimelineFps && k.v >= 0.5f) last = (int)std::lround(k.v);
+        const int line = gap ? 0 : last + 1;
+        history_.commit(snapshot());
+        const Track* t = tl.findTrackByPath(path);
+        const int tid = t ? t->id : tl.addTrack(path);
+        if (!tl.setKeyAt(tid, at, (float)line, Interp::Hold)) { toast("Can't add a lyric before the first clip: move the clip first"); return; }
+        s->textLine = (float)line;
+        proj_.timelineDirty = true;
+        history_.commit(snapshot());
+        const MediaItem* m = proj_.media.find(proj_.pictureOf(*s));
+        const GeneratorSource* g = m ? m->generator() : nullptr;
+        const std::string text = g && g->settings.type == GenType::Text ? GeneratorSource::textLine(g->settings.text("text"), line) : "";
+        toast(line == 0 ? std::string("Gap") : "Line " + std::to_string(line) + (text.empty() ? std::string(" (past the last line)") : ": " + text));
     }
 
     // Delete or Backspace: the mask being edited, else the surface (the Conductor deletes its own selection).

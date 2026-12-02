@@ -237,7 +237,7 @@ public:
             const Surface& s = *it;
             if (!project.isShown(s) || s.opacity <= 0.0f) continue;
             if (s.shape == Shape::Freeform && s.poly.size() < 3) continue;
-            ContentSource* src = project.media.source(s.mediaId);
+            ContentSource* src = project.media.source(project.pictureOf(s));          // (Picture keyframes may pick another)
             if (!src) continue;
 
             // The quads actually drawn: the mapped quads with the animatable transform applied.

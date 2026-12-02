@@ -3,7 +3,7 @@ import { el, clear, row, slider, select, checkbox, textInput, section, fileButto
 import { PARAMS, formatValue, cleanValue, LIGHT_MODEL_NAMES } from '../params.js';
 import { GEN_TYPES, genType, newGeneratorEntry, mediaMoves } from '../gendefs.js';
 import { createSource } from '../media.js';
-import { capturePreset, isShown } from '../show.js';
+import { capturePreset, isShown, pictureOf, textLine } from '../show.js';
 
 // Are a folder and every folder above it visible?
 const isShownFolder = (show, id) => isShown(show, { p: { visible: 1 }, folder: id });
@@ -172,8 +172,24 @@ export class Panels {
     b.append(row('Name', textInput(s.name, v => { s.name = v || s.name; ed.commit(); this.render(); })));
     b.append(row('Shape', select(SHAPE_LIST, s.shape, v => { ops.setShape(show, s, v); ed.commit(); this.render(); })));
     if (show.folders.size) b.append(row('Folder', select(this.folderOptions(), s.folder, v => { ops.moveSurfaceToFolder(show, s.id, Number(v)); ed.commit(); this.render(); })));
-    b.append(row('Picture', select(show.mediaList.map(m => [m.id, m.name || `Media ${m.id}`]), s.media, v => { s.media = Number(v); ed.commit(); }),
-      el('button', { text: 'Fit', title: 'Show the whole picture again (resets the input region)', on: { click: () => { ops.resetInput(show, s); ed.commit(); } } })));
+    { // the Picture: once it has a keyframe (the diamond), choosing one sets a keyframe at the playhead: a picture over time
+      const animated = () => !!ops.findTrack(show, ops.trackPath(s.id, 'picture'));
+      const pick = select(show.mediaList.map(m => [m.id, m.name || `Media ${m.id}`]), pictureOf(show, s), v => {
+        if (animated()) this.setParam(s, 'picture', Number(v), true); else { s.media = Number(v); ed.commit(); }
+      }, { title: 'The picture this surface shows. Press the diamond to change it over time (keyframes pick one).' });
+      const key = el('button', { class: 'key', icon: 'key', iconSize: 12, 'aria-label': 'Add keyframe', title: 'Change the picture over time: a keyframe here, at the playhead',
+        on: { click: () => { ops.setKey(show, s.id, 'picture', ed.clock.time, pictureOf(show, s), 'hold'); ed.commit(); this.render(); } } });
+      const node = row('Picture', pick, key, el('button', { text: 'Fit', title: 'Show the whole picture again (resets the input region)', on: { click: () => { ops.resetInput(show, s); ed.commit(); } } }));
+      this.bindings.push({ refresh: () => { if (document.activeElement !== pick) pick.value = String(pictureOf(show, s)); node.classList.toggle('animated', animated()); key.classList.toggle('on', animated()); } });
+      b.append(node);
+      const m = show.mediaList.find(x => x.id === pictureOf(show, s));
+      if (m?.type === 'text' && m.params?.lyrics) {                  // lyrics: the line this surface shows
+        b.append(this.paramRow(s, 'textLine'));
+        const shown = el('p', { class: 'hint' });
+        this.bindings.push({ refresh: () => { const t = textLine(m.params.text, Math.round(s.p.textLine)); shown.textContent = t ? `Showing: ${t}` : 'Showing nothing (a gap).'; } });
+        b.append(shown, el('p', { class: 'hint', text: 'Tap along: play the song and press T as each line starts (Shift+T: a gap).' }));
+      }
+    }
     if (s.shape === 'line') {
       this.params(s, 'Line', b);
       b.append(row('Outline', el('label', { class: 'inline', title: s.linePts.length < 3 ? 'Add a point first (double-click the line on the stage)' : 'Join the last point to the first' },

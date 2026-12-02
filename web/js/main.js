@@ -1,6 +1,6 @@
 // The MapHappy web player: loads a show (a .maphappy project and its files) and plays it in the page.
 import { compileProgram, makeTarget } from './gl.js';
-import { readShow, applyTimeline, PresetPlayer } from './show.js';
+import { readShow, applyTimeline, applyTextLines, PresetPlayer } from './show.js';
 import { buildMedia } from './media.js';
 import { Renderer, LIGHT_MODELS } from './renderer.js';
 import { ShowClock } from './clock.js';
@@ -92,6 +92,7 @@ function frame(r, now, last) {
   const t = Math.max(0, clock.time);
   player.update(dt);                                          // a preset cross-fading in
   if (clock.playing || r.dirty) { applyTimeline(show, t); r.dirty = false; }   // ...but the timeline drives what it animates
+  applyTextLines(show);                                       // lyrics: the line of this moment
   for (const m of show.media.values()) m.update(clock.playing ? dt : 0);
   renderer.renderStage(stage, show);
 

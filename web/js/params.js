@@ -3,7 +3,7 @@
 
 const all = () => true, line = s => s.shape === 'line', obj = s => s.shape === 'object3d';
 
-// format: 'pct' shown as 0..100 %, 'deg' degrees, 'bool' on/off, '' plain
+// format: 'pct' shown as 0..100 %, 'deg' degrees, 'bool' on/off, 'step' a whole number that switches (never fades), '' plain
 // [key, label, group, min, max, default, format, appliesTo]
 const TABLE = [
   ['opacity', 'Opacity', 'Appearance', 0, 1, 1, 'pct'], ['visible', 'Visible', 'Appearance', 0, 1, 1, 'bool'], ['feather', 'Feather', 'Appearance', 0, 1, 0, 'pct'],
@@ -15,6 +15,7 @@ const TABLE = [
   ['tintR', 'Red', 'Color', 0, 1, 1, 'pct'], ['tintG', 'Green', 'Color', 0, 1, 1, 'pct'], ['tintB', 'Blue', 'Color', 0, 1, 1, 'pct'],
   ['hue', 'Hue', 'Color', -360, 360, 0, 'deg'], ['saturation', 'Saturation', 'Color', 0, 2, 1, 'pct'], ['contrast', 'Contrast', 'Color', 0, 2, 1, 'pct'],
   ['brightness', 'Brightness', 'Color', -1, 1, 0, 'pct'],
+  ['picture', 'Picture', 'Picture', 0, 1000000, 0, 'step'], ['textLine', 'Lyric line', 'Picture', 0, 999, 1, 'step'],     // picture over time (0: its own), lyrics
   ['lineWidth', 'Line width', 'Line', 0.001, 0.5, 0.02, 'pct', line],
   ['rotX', 'Turn X', '3D Object', -720, 720, -20, 'deg', obj], ['rotY', 'Turn Y', '3D Object', -720, 720, 30, 'deg', obj], ['rotZ', 'Turn Z', '3D Object', -720, 720, 0, 'deg', obj],
   ['spinX', 'Spin X (°/s)', '3D Object', -720, 720, 0, 'deg', obj], ['spinY', 'Spin Y (°/s)', '3D Object', -720, 720, 0, 'deg', obj], ['spinZ', 'Spin Z (°/s)', '3D Object', -720, 720, 0, 'deg', obj],
@@ -32,7 +33,7 @@ const TABLE = [
 ];
 
 export const PARAMS = new Map(TABLE.map(([key, label, group, min, max, def, format, applies = all]) =>
-  [key, { key, label, group, min, max, def, format, isBool: format === 'bool', applies }]));
+  [key, { key, label, group, min, max, def, format, isBool: format === 'bool', isStep: format === 'step', applies }]));
 
 export const LIGHT_MODEL_NAMES = ['Unlit', 'Phong', 'Blinn-Phong', 'Toon'];
 
@@ -48,7 +49,7 @@ export function cleanValue(key, v) {
   if (!d) return null;
   if (typeof v === 'boolean') v = v ? 1 : 0;
   if (typeof v !== 'number' || !Number.isFinite(v)) return null;
-  return d.isBool ? (v >= 0.5 ? 1 : 0) : Math.max(d.min, Math.min(d.max, v));
+  return d.isBool ? (v >= 0.5 ? 1 : 0) : d.isStep ? Math.round(Math.max(d.min, Math.min(d.max, v))) : Math.max(d.min, Math.min(d.max, v));
 }
 
 // How a value is shown: 0.5 -> "50%", 30 -> "30°".
@@ -56,6 +57,7 @@ export function formatValue(d, v) {
   if (d.format === 'pct') return `${Math.round(v * 100)}%`;
   if (d.format === 'deg') return `${v.toFixed(1)}°`;
   if (d.format === 'bool') return v >= 0.5 ? 'On' : 'Off';
+  if (d.format === 'step') return String(Math.round(v));
   if (d.format === 'choice' && d.key === 'lightModel') return LIGHT_MODEL_NAMES[Math.round(v)] || '';
   return Number.isInteger(v) ? String(v) : v.toFixed(2);
 }

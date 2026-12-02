@@ -60,7 +60,7 @@ export class TimelineView {
   // A parameter row tall enough to show its curve: its parameter, and where a value is drawn. null for a short row (or an on/off one).
   curve(r) {
     const d = r.track.kind === 'param' ? PARAMS.get(parsePath(r.track.path)?.key) : null;
-    if (!d || d.isBool || r.h < 40) return null;
+    if (!d || d.isBool || d.key === 'picture' || r.h < 40) return null;      // (a picture's keys are labelled instead)
     const span = (d.max - d.min) || 1, top = r.y + 8, h = r.h - 16;
     return { d, yOf: v => top + h - h * Math.max(0, Math.min(1, (v - d.min) / span)), perPx: span / h };
   }
@@ -192,6 +192,8 @@ export class TimelineView {
         c.fillStyle = t.muted ? C.dim : sel ? C.keySel : C.key; c.fill();
         if (sel) { c.beginPath(); c.moveTo(x, y - 9.5); c.lineTo(x + 9.5, y); c.lineTo(x, y + 9.5); c.lineTo(x - 9.5, y); c.closePath(); c.strokeStyle = C.keySel; c.lineWidth = 1.5; c.stroke(); }   // selected: a ring
         if (k.key.interp === 'hold') { c.fillStyle = C.bg; c.fillRect(x - 1.5, y - 1.5, 3, 3); }
+        const label = this.keyLabel(t, k.key.v);                    // a picture by its name, a lyric by its words
+        if (label) { c.font = '10px Inter, system-ui, sans-serif'; c.fillStyle = t.muted ? C.dim : '#cfcfcf'; c.fillText(ellipsis(c, label, 160), x + 9, y + 4); }
         if (sel && this.drag?.kind === 'key' && tall) {          // while dragging: its value
           const txt = formatValue(cv.d, k.key.v); c.font = '11px Inter, system-ui, sans-serif';
           const w = c.measureText(txt).width + 8, ty = y - 14 < r.y + 2 ? y + 12 : y - 22;
@@ -256,6 +258,14 @@ export class TimelineView {
     if (b.v.on) { c.fillStyle = hot === 'vbar' ? '#9a9a9a' : '#4a4a4a'; c.fillRect(b.v.x + 3, b.v.y + 2, b.v.w - 6, b.v.h - 4); }
   }
 
+  keyLabel(t, v) {
+    const p = parsePath(t.path), show = this.ed.show;
+    if (!p || (p.key !== 'picture' && p.key !== 'textLine')) return '';
+    if (p.key === 'picture') { const m = show.mediaList.find(x => x.id === Math.round(v)); return m ? m.name || `Media ${m.id}` : '(its own)'; }
+    const s = show.surfaces.find(x => x.id === p.id), m = s && show.mediaList.find(x => x.id === s.media && x.type === 'text');
+    const words = m ? String(m.params?.text ?? '').replace(/\r/g, '').split('\n')[Math.round(v) - 1] : '';
+    return Math.round(v) === 0 ? '(gap)' : words || `line ${Math.round(v)}`;
+  }
   surfaceOf(t) { const p = parsePath(t.path); return p ? p.id : 0; }
   isSelected(t, k) {
     const ed = this.ed, s = ed.sel.key;

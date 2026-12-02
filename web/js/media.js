@@ -1,5 +1,6 @@
 // The media pool in the browser: the built-in test pattern, generators, videos, and stand-ins for missing files.
 // Every source has .tex (a WebGL texture, row 0 = bottom), .w, .h and update(dt).
+import { textLine } from './show.js';
 import { compileProgram, makeTarget, destroyTarget, setLinearClamp, solidTexture } from './gl.js';
 import * as S from './shaders.gen.js';
 
@@ -44,6 +45,7 @@ class Generator {
     this.target = makeTarget(gl, this.w, this.h);
     this.tex = this.target.tex;
     this.textTex = null; this.textW = 0; this.textH = 0;
+    this.line = 1; this.madeLine = 1;          // lyrics: the line shown (set by applyTextLines), and the one the text image has
     this.makeText();
     this.render();
   }
@@ -66,7 +68,8 @@ class Generator {
   }
   makeText() {
     let text = '';
-    if (this.type === 'text') text = String(this.params.text ?? '');
+    if (this.type === 'text') text = this.params.lyrics ? textLine(this.params.text, this.line) : String(this.params.text ?? '');
+    this.madeLine = this.line;
     if (this.type === 'testcard') {
       text = String(this.params.label ?? '');
       if (this.params.showResolution !== false) text += (text ? '\n' : '') + `${this.w} x ${this.h}`;
@@ -82,7 +85,11 @@ class Generator {
     setLinearClamp(gl);
     this.textW = img.w; this.textH = img.h;
   }
-  update(dt) { if (this.playing) this.time += dt * this.speed; this.render(); }
+  update(dt) {
+    if (this.playing) this.time += dt * this.speed;
+    if (this.type === 'text' && this.params.lyrics && this.line !== this.madeLine) { if (this.textTex) { this.gl.deleteTexture(this.textTex); this.textTex = null; } this.makeText(); }   // the next lyric
+    this.render();
+  }
   render() {
     const gl = this.gl, p = this.prog, t = this.target;
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo);

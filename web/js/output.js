@@ -3,7 +3,7 @@
 //   { type: 'show', json }   the show, whenever it changes        { type: 'frame', ... }  the live state, every frame
 // The files you added in the editor come from the same browser storage (IndexedDB).
 import { makeTarget, compileProgram } from './gl.js';
-import { readShow } from './show.js';
+import { readShow, applyTextLines } from './show.js';
 import { createSource, buildMedia } from './media.js';
 import { Renderer } from './renderer.js';
 import { FileStore } from './files.js';
@@ -74,6 +74,7 @@ export class Output {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);
     if (!show) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return; }
     this.applyFrame(this.frameState);
+    applyTextLines(show);
     for (const m of show.media.values()) m.update(dt);
     this.renderer.renderStage(this.stage, show);
     const k = Math.min(cw / show.outW, ch / show.outH);

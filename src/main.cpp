@@ -94,7 +94,7 @@ static void run(GLFWwindow* window) {
             applyTimeline(project);
             project.timelineDirty = false;
         }
-        project.media.update(dt);                 // advance generators and video
+        project.updateMedia(dt);                  // advance generators and video (lyrics: at this moment's line)
         renderer.renderStage(stageRT, project);   // draw all surfaces into the stage texture
         outCtl.update(project, stageRT);          // show it on the projector (also handles that window's keys)
 

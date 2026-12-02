@@ -311,3 +311,29 @@ test('lines with more points: saved, read back, readable by older versions, tran
   near(lp.points[0].x, c.x + (0.1 - c.x) * 2 + 0.1); near(lp.halfWidth, s.p.lineWidth);     // moved and scaled, width too
   assert.equal(lineQuad({ linePts: [{ x: 0.2, y: 0.2 }, { x: 0.2, y: 0.2 }], p: { lineWidth: 0.02 } }, 1), null);   // both ends together: nothing to draw
 });
+
+test('picture over time and lyrics: which picture, which line, presets switch them at once', async () => {
+  const { pictureOf, textLine, applyTextLines, PresetPlayer, capturePreset, applyTimeline } = await import('../js/show.js');
+  const { cleanValue } = await import('../js/params.js');
+  const show = emptyShow(), s = ops.addSurface(show, 'quad', 1);
+  show.mediaList.push({ id: 2, kind: 'generator', type: 'solid', name: 'Red', params: {} }, { id: 3, kind: 'generator', type: 'text', name: 'Words', params: { text: 'one\ntwo\r\nthree', lyrics: true } });
+  const fake = new Map([[1, {}], [2, {}], [3, { line: 1 }]]); show.media = fake;
+  assert.equal(pictureOf(show, s), 1);
+  ops.setKey(show, s.id, 'picture', 2, 2); ops.setKey(show, s.id, 'picture', 4, 3);
+  assert.equal(ops.findTrack(show, ops.trackPath(s.id, 'picture')).clips[0].keys[0].interp, 'hold');     // pictures switch, never blend
+  applyTimeline(show, 3); assert.equal(pictureOf(show, s), 2);
+  applyTimeline(show, 5); assert.equal(pictureOf(show, s), 3);
+  s.p.picture = 99; assert.equal(pictureOf(show, s), 1);                        // a picture that is gone: its own
+  assert.equal(textLine('one\ntwo\r\nthree', 2), 'two'); assert.equal(textLine('a', 0), ''); assert.equal(textLine('a', 5), '');
+  s.media = 3; s.p.picture = 0; s.p.textLine = 2; applyTextLines(show);
+  assert.equal(fake.get(3).line, 2);
+  assert.equal(cleanValue('textLine', 2.6), 3);                                 // whole numbers
+  s.p.textLine = 3; s.p.picture = 2;
+  const pr = capturePreset(show, 'p', 2);
+  s.p.textLine = 1; s.p.picture = 0;
+  const pl = new PresetPlayer(); pl.start(show, pr, 0); pl.update(0.1);
+  assert.equal(s.p.textLine, 3); assert.equal(s.p.picture, 2);                 // switched at once, even with a fade
+  assert.ok(show.timeline.tracks.every(t => ops.inWorkspace(show, 'picture', t)));
+  const back = readShow(JSON.parse(JSON.stringify(writeShow(show)))).surfaces[0];
+  assert.equal(back.p.textLine, 3); assert.equal(back.p.picture, 2);
+});

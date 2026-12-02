@@ -8,8 +8,8 @@ int main() {
     GlContext gl; if (!gl.ok) return skipTest("no OpenGL 3.3 context available");
     const auto& defs = paramDefs();
     const size_t general = (size_t)std::count_if(defs.begin(), defs.end(), [](const ParamDef& d) { return d.applies == nullptr; });
-    expect("there are 21 animatable parameters every surface has (3 appearance, 7 transform, 4 content, 7 colour)", general == 21);
-    expect("...plus shape-specific ones (a line's width, nine for 3D objects, 28 for their lighting)", defs.size() == 59);
+    expect("there are 23 animatable parameters every surface has (3 appearance, 7 transform, 4 content, 7 colour, 2 picture)", general == 23);
+    expect("...plus shape-specific ones (a line's width, nine for 3D objects, 28 for their lighting)", defs.size() == 61);
     { Surface quad, line, obj; line.shape = Shape::Line; obj.shape = Shape::Object3D;
       const ParamDef* lw = findParamDef("lineWidth"); const ParamDef* ry = findParamDef("rotY");
       expect("...which only apply to their own shape", lw && ry && lw->appliesTo(line) && !lw->appliesTo(quad) && !lw->appliesTo(obj) && ry->appliesTo(obj) && !ry->appliesTo(line) && findParamDef("opacity")->appliesTo(obj)); }
@@ -31,7 +31,8 @@ int main() {
     bool roundTrip = true;
     for (const ParamDef& d : defs) {
         const std::string path = surfaceParamPath(id, d.key);
-        const float mid = d.format == ParamFormat::Bool ? 0.0f : (d.min + d.max) * 0.5f + 0.0123f * (d.max - d.min) * 0.5f;
+        float mid = d.format == ParamFormat::Bool ? 0.0f : (d.min + d.max) * 0.5f + 0.0123f * (d.max - d.min) * 0.5f;
+        if (d.format == ParamFormat::Step) mid = std::round(mid);                // (whole numbers)
         float back = -999; ParamInfo pi;
         if (!setParam(p, path, mid) || !getParam(p, path, back) || !nearf(back, mid, 1e-5) || !paramInfo(p, path, pi) || pi.path != path || pi.key != d.key) roundTrip = false;
     }
@@ -60,7 +61,7 @@ int main() {
     auto all = listParams(p);
     expect("listing covers every parameter of every surface, front-most surface first", all.size() == 2 * general && all.front().group == p.surfaces.front().name);
     std::set<std::string> cats; for (auto& i : all) cats.insert(i.category);
-    expect("there are four categories", cats == std::set<std::string>{"Appearance", "Transform", "Content", "Color"});
+    expect("there are five categories", cats == std::set<std::string>{"Appearance", "Transform", "Content", "Color", "Picture"});
 
     // ---- the timeline drives them (start from a clean surface)
     { Surface clean; clean.id = id; clean.name = p.find(id)->name; *p.find(id) = clean; }

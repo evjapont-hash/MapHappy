@@ -124,7 +124,7 @@ export function setKey(show, surfaceId, key, time, value, interp) {
     t = { id: nextId(tl, 'track'), kind: 'param', name: '', path, muted: false, clips: [] };
     tl.tracks.push(t);
   }
-  const defInterp = PARAMS.get(key)?.isBool || key === 'lightModel' ? 'hold' : 'smooth';
+  const defInterp = PARAMS.get(key)?.isBool || PARAMS.get(key)?.isStep || key === 'lightModel' ? 'hold' : 'smooth';
   // the clip that holds this time: the last one starting at or before it; else a new one from here
   let clip = null;
   for (const c of t.clips) if (c.start <= time + 1e-9) clip = c;
@@ -253,6 +253,7 @@ export const BUILTIN_WORKSPACES = [
   { id: 'opacity', name: 'Opacity', groups: ['Appearance'] },
   { id: 'colour', name: 'Colour', groups: ['Color'] },
   { id: 'light', name: '3D & lighting', groups: ['Lighting', 'Material', 'Sun', 'Point light', 'Spotlight'] },
+  { id: 'picture', name: 'Picture & lyrics', groups: ['Picture'] },
 ];
 // Is a parameter track in the workspace `ws` (a built-in id, or one of show.workspaces' ids)?
 export function inWorkspace(show, ws, track) {

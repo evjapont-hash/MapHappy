@@ -10,7 +10,7 @@
 // All animatable surface parameters live in ONE table (paramDefs() below). The timeline, the
 // inspector, the project file and the Add Track menu all read it, so a new parameter is one new row.
 
-enum class ParamFormat { Plain, Percent, Degrees, Bool };
+enum class ParamFormat { Plain, Percent, Degrees, Bool, Step };      // Step: a whole number that switches (a picture, a lyric line), never fades
 
 struct ParamDef {
     const char* key;                 // used in paths and in the project file
@@ -55,6 +55,9 @@ inline const std::vector<ParamDef>& paramDefs() {
         MH_PARAM("saturation", "Saturation", "Color", 0.0f, 2.0f, 1.0f, ParamFormat::Percent, saturation),
         MH_PARAM("contrast",   "Contrast",   "Color", 0.0f, 2.0f, 1.0f, ParamFormat::Percent, contrast),
         MH_PARAM("brightness", "Brightness", "Color", -1.0f, 1.0f, 0.0f, ParamFormat::Percent, brightness),
+        // ---- Picture over time
+        MH_PARAM("picture",  "Picture",    "Picture", 0.0f, 1000000.0f, 0.0f, ParamFormat::Step, picture),
+        MH_PARAM("textLine", "Lyric line", "Picture", 0.0f, 999.0f, 1.0f, ParamFormat::Step, textLine),
         // ---- shape-specific
         ParamDef{"lineWidth", "Line width", "Line", 0.001f, 0.5f, 0.02f, ParamFormat::Percent,
                  [](const Surface& s) { return s.lineWidth; }, [](Surface& s, float v) { s.lineWidth = v; },
@@ -121,6 +124,7 @@ struct ParamInfo {
     bool  isBool = false;               // on/off (shown as On/Off, applied as value >= 0.5)
     bool  percent = false;              // shown as 0..100% (the stored value is 0..1)
     bool  degrees = false;              // shown in degrees
+    bool  step = false;                 // a whole number that switches (a picture, a lyric line)
 };
 
 inline std::string surfaceParamPath(int surfaceId, const std::string& key) {
@@ -144,6 +148,7 @@ inline ParamInfo makeInfo(const ParamDef& d, const std::string& surfaceName, int
     pi.isBool = d.format == ParamFormat::Bool;
     pi.percent = d.format == ParamFormat::Percent;
     pi.degrees = d.format == ParamFormat::Degrees;
+    pi.step = d.format == ParamFormat::Step;
     return pi;
 }
 
@@ -189,6 +194,7 @@ inline bool setParam(Project& p, const std::string& path, float v) {
     Surface* s = p.find(sid);
     if (!d || !s) return false;
     if (d->format != ParamFormat::Bool) v = std::max(d->min, std::min(d->max, v));
+    if (d->format == ParamFormat::Step) v = std::round(v);
     d->set(*s, v);
     return true;
 }

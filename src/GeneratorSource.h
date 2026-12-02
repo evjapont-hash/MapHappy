@@ -191,6 +191,16 @@ public:
 
     void update(double dt) override { time_ += dt; render(); }
     GLuint texture() const override { return target_.tex; }
+    int showLine = 1;          // lyrics: the line shown (1 = the first, 0 = none); set by Project::applyTextLines
+    // Line n (1 = the first) of a text, or "" (0, or past the end).
+    static std::string textLine(const std::string& text, int n) {
+        if (n < 1) return "";
+        size_t start = 0;
+        for (int i = 1; i < n; i++) { const size_t nl = text.find('\n', start); if (nl == std::string::npos) return ""; start = nl + 1; }
+        std::string line = text.substr(start, text.find('\n', start) - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        return line;
+    }
     int width()  const override { return target_.w; }
     int height() const override { return target_.h; }
 
@@ -211,6 +221,7 @@ public:
 
     // The text shown (for the tests and the inspector).
     std::string currentText() const {
+        if (settings.type == GenType::Text && settings.num("lyrics") >= 0.5f) return textLine(settings.text("text"), showLine);
         if (settings.type == GenType::Text) return settings.text("text");
         if (settings.type == GenType::TestCard) {
             std::string s = settings.text("label");

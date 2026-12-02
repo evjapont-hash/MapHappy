@@ -65,6 +65,7 @@ inline const std::vector<GenTypeInfo>& genTypes() {
         }},
         {GenType::Text, "text", "Text", true, {
             t("text", "Text", "HELLO"),
+            b("lyrics", "One line at a time (lyrics)", false),
             ch("font", "Font", {{"sans", "Sans"}, {"pixel", "Pixel"}}),
             ch("align", "Align", {{"left", "Left"}, {"center", "Centre"}, {"right", "Right"}}, 1),
             f("size", "Size", 0.02f, 1.0f, 0.25f, "%.2f of height"),
