@@ -16,7 +16,7 @@
 <body>
 <canvas id="out"></canvas>
 <div id="hint"><img src="logo.svg" alt="" width="40" height="40" style="display:block;margin:4px auto 14px"><b>MapHappy projector output</b><br>Drag this window onto the projector's screen, then <b>double-click</b> (or press <kbd>F</kbd>) for full screen.<br>
-  <kbd>S</kbd> fit / stretch · <kbd>B</kbd> blackout · <kbd>Esc</kbd> leave full screen<br><span id="wait">Waiting for the editor…</span></div>
+  <kbd>S</kbd> fit / stretch · <kbd>B</kbd> blackout · <kbd>Esc</kbd> leave full screen<br><span id="wait">Waiting for the editor…</span><br><b id="needClick" hidden>Click this window once to start its videos (the browser asks for a click).</b></div>
 <script type="module">
   import { Output, CHANNEL } from './js/output.js';
   const out = window.__output = new Output(document.getElementById('out'));
@@ -36,6 +36,10 @@
   const showHint = () => { hint.classList.remove('gone'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.add('gone'), 4000); };
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   addEventListener('dblclick', full);
+  // Browsers only let videos play after a click in the window (or pause them while it is covered): any click or key starts them again.
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => out.resumeVideos(), true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) out.resumeVideos(); });
+  setInterval(() => { const n = out.blockedVideos(), b = document.getElementById('needClick'); b.hidden = !n; if (n) showHint(); }, 1000);
   addEventListener('mousemove', showHint);
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase();

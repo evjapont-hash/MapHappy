@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>MapHappy: a video in the projector output window</title>
+<!-- A video added in the editor must play in the Output window too, not stay on one frame. The video is made here
+     (a canvas recorded with MediaRecorder), so no file is needed. Results below and in the title ("PASSED n" / "FAILED n"). -->
+<style>body { margin: 0; font: 13px monospace; } iframe { border: 0; display: block; } #ed { width: 1500px; height: 850px; } #out { width: 640px; height: 360px; }</style>
+<pre id="out-log">running...</pre>
+<iframe id="ed" src="../editor.html?test"></iframe>
+<iframe id="out"></iframe>
+<script type="module">
+  const lines = []; let passed = 0, failed = 0;
+  const log = document.getElementById('out-log');
+  const expect = (what, ok) => { lines.push(`${ok ? 'PASS' : 'FAIL'}  ${what}`); ok ? passed++ : failed++; log.textContent = lines.join('\n') + '\n...'; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (fn, ms = 8000) => { for (let t = 0; t < ms; t += 50) { try { if (fn()) return true; } catch { /* not yet */ } await sleep(50); } return false; };
+  // a 3 second video whose colour changes all the time
+  // A 3 s WebM (VP8, 160 x 96, 30 fps) whose colour changes every frame: encoded with WebCodecs and packed by hand
+  // (MediaRecorder doesn't record in a headless browser, and this way no video file has to be kept in the repository).
+  async function makeVideo() {
+    const W = 160, H = 96, FPS = 30, N = 90, chunks = [];
+    const enc = new VideoEncoder({ output: c => { const d = new Uint8Array(c.byteLength); c.copyTo(d); chunks.push({ key: c.type === 'key', ms: Math.round(c.timestamp / 1000), d }); }, error: e => { throw e; } });
+    enc.configure({ codec: 'vp8', width: W, height: H, bitrate: 300000, framerate: FPS });
+    const c = new OffscreenCanvas(W, H), g = c.getContext('2d');
+    for (let i = 0; i < N; i++) {
+      const k = i / N; g.fillStyle = `rgb(${Math.round(255 * k)},${Math.round(255 * (1 - k))},128)`; g.fillRect(0, 0, W, H);
+      const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / FPS) }); enc.encode(f, { keyFrame: i % 30 === 0 }); f.close();
+    }
+    await enc.flush();
+    // the WebM container (EBML): an element = its id, its size (8 bytes), its contents
+    const num = (v, n) => { const b = []; for (let i = n - 1; i >= 0; i--) b.push(Math.floor(v / 2 ** (8 * i)) & 255); return b; };
+    const el = (id, ...parts) => { const body = parts.flatMap(p => (typeof p === 'number' ? [p] : [...p])); return [...num(id, id > 0xffffff ? 4 : id > 0xffff ? 3 : id > 0xff ? 2 : 1), 0x01, ...num(body.length, 7), ...body]; };
+    const uint = (id, v) => el(id, num(v, 4)), str = (id, s) => el(id, [...new TextEncoder().encode(s)]);
+    const f64 = v => { const b = new Uint8Array(8); new DataView(b.buffer).setFloat64(0, v); return b; };
+    const blocks = chunks.map(ch => el(0xA3, [0x81, ...num(ch.ms, 2), ch.key ? 0x80 : 0x00], ch.d));
+    const file = [
+      ...el(0x1A45DFA3, uint(0x4286, 1), uint(0x42F7, 1), uint(0x42F2, 4), uint(0x42F3, 8), str(0x4282, 'webm'), uint(0x4287, 2), uint(0x4285, 2)),
+      ...el(0x18538067,
+        el(0x1549A966, uint(0x2AD7B1, 1000000), el(0x4489, f64(N * 1000 / FPS))),
+        el(0x1654AE6B, el(0xAE, uint(0xD7, 1), uint(0x73C5, 1), uint(0x83, 1), str(0x86, 'V_VP8'), el(0xE0, uint(0xB0, W), uint(0xBA, H)))),
+        el(0x1F43B675, uint(0xE7, 0), ...blocks)),
+    ];
+    return new File([new Uint8Array(file)], 'clip.webm', { type: 'video/webm' });
+  }
+  try {
+    const file = await makeVideo();
+    const edFrame = document.getElementById('ed');
+    await until(() => edFrame.contentWindow.__editor?.show && edFrame.contentDocument.querySelector('#panel .item'), 10000);
+    const ed = edFrame.contentWindow.__editor;
+    ed.newShow();
+    const s = ed.show.surfaces[0]; s.out = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+    await ed.addFiles([new edFrame.contentWindow.File([file], 'clip.webm', { type: 'video/webm' })]);
+    const vid = ed.show.mediaList.find(m => m.kind === 'video');
+    expect('the video is added and put on the surface', !!vid && s.media === vid.id);
+    document.getElementById('out').src = '../output.html';
+    const outFrame = document.getElementById('out');
+    expect('the output window gets the show', await until(() => outFrame.contentWindow.__output?.show?.mediaList.some(m => m.kind === 'video'), 10000));
+    const out = outFrame.contentWindow.__output, src = () => out.show.media.get(vid.id);
+    expect('...with the video loaded', await until(() => src()?.ready));
+    const t1 = src().video.currentTime; await sleep(1200); const t2 = src().video.currentTime;
+    expect(`the video plays in the output window (it went from ${t1.toFixed(2)} s to ${t2.toFixed(2)} s)`, t2 > t1 + 0.5 || (t2 < t1 && src().video.loop));
+    ed.commit(); await sleep(400);                                   // an edit in the editor sends the show again
+    const t3 = src().video.currentTime; await sleep(1200); const t4 = src().video.currentTime;
+    expect(`...and keeps playing after an edit in the editor (${t3.toFixed(2)} s to ${t4.toFixed(2)} s)`, t4 > t3 + 0.5 || t4 < t3);
+    // the browser pausing it (as Chrome does to a muted video in a window that is covered, or started without a click)
+    src().video.pause(); await sleep(1200);
+    expect('a video the browser paused is played again', !src().video.paused);
+    const realPlay = src().video.play.bind(src().video);
+    src().video.play = () => Promise.reject(Object.assign(new Error('needs a click'), { name: 'NotAllowedError' }));
+    src().video.pause(); await sleep(2500);
+    const note = outFrame.contentDocument.getElementById('needClick');
+    expect('if the browser wants a click first, the output window says so', !note.hidden && out.blockedVideos() === 1);
+    src().video.play = realPlay;
+    outFrame.contentWindow.dispatchEvent(new outFrame.contentWindow.PointerEvent('pointerdown', { bubbles: true })); await sleep(1500);
+    expect('...and a click in it starts the video', !src().video.paused && note.hidden);
+    expect('no errors were shown in the editor', !edFrame.contentDocument.documentElement.dataset.error);
+  } catch (e) { expect(`crashed: ${e.stack || e}`, false); }
+  lines.push(failed ? `SOME CHECKS FAILED (${passed} passed, ${failed} failed)` : `ALL CHECKS PASSED (${passed} passed, 0 failed)`);
+  log.textContent = lines.join('\n');
+  document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
+</script>

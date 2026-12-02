@@ -149,9 +149,18 @@ class Video {
     v.addEventListener('error', () => { this.failed = true; });
   }
   setSpeed(speed) { this.speed = speed; this.video.playbackRate = Math.max(0.0625, speed); this.frozen = speed <= 0; if (this.frozen) this.video.pause(); else if (this.started) this.video.play().catch(() => {}); }
-  refresh(entry) { this.video.loop = entry.loop !== false; this.setSpeed(speedOf(entry)); }
-  start() { this.started = true; if (this.wantPlay && !this.frozen) this.video.play().catch(() => {}); }
+  refresh(entry) { this.video.loop = entry.loop !== false; this.wantPlay = entry.playing !== false; if (!this.wantPlay) this.video.pause(); this.setSpeed(speedOf(entry)); }
+  start() { this.started = true; this.resume(); }
+  // Plays it if it should be playing. Browsers pause videos on their own: a window that is covered or in the background,
+  // or a muted video started without a click whose window nobody has clicked yet (blocked = it is waiting for a click).
+  resume() {
+    if (!this.started || !this.wantPlay || this.frozen || !this.video.paused || this.video.ended && !this.video.loop) return;
+    this.video.play().then(() => { this.blocked = false; }, e => { if (e?.name === 'NotAllowedError') this.blocked = true; });
+  }
+  get shouldPlay() { return this.started && this.wantPlay && !this.frozen; }
   update() {
+    const now = performance.now();
+    if (this.video.paused && this.shouldPlay && !this.failed && now - (this.lastResume || 0) > 500) { this.lastResume = now; this.resume(); }   // paused by the browser: play on
     if (!this.ready || this.video.readyState < 2) return;
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.tex);

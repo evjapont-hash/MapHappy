@@ -52,6 +52,11 @@ export class Output {
     this.show = show;
   }
 
+  // Videos the browser won't play until this window is clicked (none: they play).
+  blockedVideos() { return this.show ? [...this.show.media.values()].filter(m => m.blocked && m.video?.paused).length : 0; }
+  // A click or key press in this window: every video that should be playing plays.
+  resumeVideos() { for (const m of this.show?.media.values() || []) m.resume?.(); }
+
   // The editor's live values: the playhead, every surface's settings (timeline, presets, sliders), folders.
   applyFrame(f) {
     const show = this.show;
