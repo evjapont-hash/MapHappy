@@ -58,7 +58,7 @@ jobs:
             $l = Get-ChildItem "build\_deps\$dep-src\LICENSE*" -File | Select-Object -First 1
             if ($l) { Copy-Item $l.FullName "$d\licenses\$dep.txt" }
           }
-          Copy-Item -Recurse web\show\* "$d\example"
+          Copy-Item -Recurse web\tests\demo-show\* "$d\example"
           Get-ChildItem -Recurse $d | Select-Object FullName, Length | Format-Table -AutoSize
           Compress-Archive -Path $d -DestinationPath MapHappy-windows.zip
 

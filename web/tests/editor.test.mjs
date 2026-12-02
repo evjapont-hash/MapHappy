@@ -110,7 +110,7 @@ test('the zip writer makes a real .zip (checked with Python)', () => {
 test('tempo detection finds the demo song\'s 120 BPM and its first beat', async () => {
   const { readFileSync } = await import('node:fs');
   const { detectBeats } = await import('../js/beat.js');
-  const b = readFileSync(new URL('../show/music/demo-beat.wav', import.meta.url));
+  const b = readFileSync(new URL('demo-show/music/demo-beat.wav', import.meta.url));
   const rate = b.readUInt32LE(24), data = b.subarray(44), x = new Float32Array(data.length / 2);
   for (let i = 0; i < x.length; i++) x[i] = data.readInt16LE(i * 2) / 32768;
   const r = detectBeats(x, rate);

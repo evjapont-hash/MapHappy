@@ -9,55 +9,102 @@
     {
       "id": 1,
       "name": "Test Pattern",
-      "playing": true,
-      "loop": true,
       "kind": "generator",
-      "type": "pattern"
+      "type": "pattern",
+      "playing": true,
+      "loop": true
     },
     {
       "id": 2,
-      "name": "Gradient",
+      "name": "Solid Colour",
+      "kind": "generator",
+      "type": "solid",
       "playing": true,
       "loop": true,
-      "kind": "generator",
-      "type": "gradient",
       "width": 1920,
       "height": 1080,
       "params": {
-        "colorA": [
-          0.02,
-          0.03,
-          0.15,
+        "color": [
+          1,
+          0,
+          0,
           1
-        ],
-        "colorB": [
-          0.35,
-          0.05,
-          0.4,
-          1
-        ],
-        "style": "radial",
-        "angle": 0,
-        "spin": 0,
-        "repeat": 2,
-        "scroll": 0.15
+        ]
       }
     },
     {
       "id": 3,
-      "name": "Lines",
+      "name": "Strobe",
+      "kind": "generator",
+      "type": "strobe",
       "playing": true,
       "loop": true,
-      "kind": "generator",
-      "type": "lines",
-      "width": 1024,
-      "height": 1024,
+      "width": 1920,
+      "height": 1080,
       "params": {
-        "count": 10,
-        "thickness": 0.35,
-        "softness": 0.2,
-        "angle": 45,
-        "speed": 1.0,
+        "rate": 4,
+        "duty": 0.25,
+        "fade": 0,
+        "onColor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "offColor": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "speed": 0
+    },
+    {
+      "id": 4,
+      "name": "Grid",
+      "kind": "generator",
+      "type": "grid",
+      "playing": true,
+      "loop": true,
+      "width": 1920,
+      "height": 1080,
+      "params": {
+        "columns": 13,
+        "rows": 9,
+        "thickness": 3,
+        "lineColor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "background": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "speed": 1
+    },
+    {
+      "id": 5,
+      "name": "Yo",
+      "kind": "generator",
+      "type": "text",
+      "playing": true,
+      "loop": true,
+      "width": 1920,
+      "height": 1080,
+      "params": {
+        "text": "YO",
+        "font": "pixel",
+        "align": "center",
+        "size": 0.5,
+        "posY": 0.701,
         "color": [
           1,
           1,
@@ -65,27 +112,77 @@
           1
         ],
         "background": [
-          0.1,
-          0.45,
-          0.6,
+          0,
+          0,
+          0,
           1
-        ]
+        ],
+        "scroll": 0
       }
     },
     {
-      "id": 4,
-      "name": "Title",
+      "id": 6,
+      "name": "0001-0120.mp4",
+      "kind": "video",
+      "path": "media/0001-0120.mp4",
+      "pathRel": "media/0001-0120.mp4",
       "playing": true,
       "loop": true,
+      "speed": 1
+    },
+    {
+      "id": 7,
+      "name": "Lines",
+      "kind": "generator",
+      "type": "lines",
+      "playing": true,
+      "loop": true,
+      "width": 1920,
+      "height": 1080,
+      "params": {
+        "count": 2,
+        "thickness": 0.3,
+        "softness": 0,
+        "angle": 0,
+        "speed": 1.7,
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "background": [
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      "speed": 1
+    },
+    {
+      "id": 8,
+      "name": "0001-0120.mp4",
+      "kind": "video",
+      "path": "media/0001-0120-2.mp4",
+      "pathRel": "media/0001-0120-2.mp4",
+      "playing": true,
+      "loop": true
+    },
+    {
+      "id": 9,
+      "name": "Skrill",
       "kind": "generator",
       "type": "text",
+      "playing": true,
+      "loop": true,
       "width": 1920,
-      "height": 200,
+      "height": 1080,
       "params": {
-        "text": "GRAPHICS  BLINK",
+        "text": "SKRILL",
         "font": "sans",
         "align": "center",
-        "size": 0.6,
+        "size": 0.5,
         "posY": 0.5,
         "color": [
           1,
@@ -97,99 +194,191 @@
           0,
           0,
           0,
-          0
+          1
         ],
         "scroll": 0
       }
+    },
+    {
+      "id": 10,
+      "name": "Drop It",
+      "kind": "generator",
+      "type": "text",
+      "playing": true,
+      "loop": true,
+      "width": 1920,
+      "height": 1080,
+      "params": {
+        "text": "DROP IT",
+        "font": "sans",
+        "align": "center",
+        "size": 0.5,
+        "posY": 0.5,
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "background": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scroll": 0
+      }
+    },
+    {
+      "id": 11,
+      "name": "Hard",
+      "kind": "generator",
+      "type": "text",
+      "playing": true,
+      "loop": true,
+      "width": 1920,
+      "height": 1080,
+      "params": {
+        "text": "HARD",
+        "font": "sans",
+        "align": "center",
+        "size": 0.5,
+        "posY": 0.5,
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "background": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scroll": 0
+      }
+    },
+    {
+      "id": 12,
+      "name": "Intro",
+      "kind": "generator",
+      "type": "text",
+      "playing": true,
+      "loop": true,
+      "width": 1920,
+      "height": 1080,
+      "params": {
+        "text": "Kyoto by Skrillex (Virtual Riot Remix)",
+        "font": "sans",
+        "align": "center",
+        "size": 0.167,
+        "posY": 0.701,
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "background": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scroll": 0.448
+      }
+    },
+    {
+      "id": 13,
+      "name": "Screen Recording 2026-11-29 150205.mp4",
+      "kind": "video",
+      "path": "media/Screen Recording 2026-11-29 150205.mp4",
+      "pathRel": "media/Screen Recording 2026-11-29 150205.mp4",
+      "playing": true,
+      "loop": true
+    },
+    {
+      "id": 14,
+      "name": "0001-0096.mp4",
+      "kind": "video",
+      "path": "media/0001-0096.mp4",
+      "pathRel": "media/0001-0096.mp4",
+      "playing": true,
+      "loop": true
     }
   ],
   "surfaces": [
     {
+      "id": 54,
+      "name": "SideLasers",
+      "shape": "quad",
+      "media": 14,
+      "folder": 6,
       "flipH": false,
       "flipV": false,
       "blend": "over",
-      "folder": 0,
-      "id": 1,
-      "name": "Cube",
-      "shape": "object3d",
-      "media": 3,
-      "in": [
-        [
-          0,
-          0
-        ],
-        [
-          1,
-          0
-        ],
-        [
-          1,
-          1
-        ],
-        [
-          0,
-          1
-        ]
-      ],
-      "out": [
-        [
-          0.3,
-          0.12
-        ],
-        [
-          0.7,
-          0.12
-        ],
-        [
-          0.7,
-          0.83
-        ],
-        [
-          0.3,
-          0.83
-        ]
-      ],
-      "mesh": "cube",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
       "rotX": -20,
       "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
       "objScale": 1,
       "fov": 40,
-      "shading": 1,
+      "shading": 0,
       "lightModel": 2,
-      "ambient": 0.12,
+      "ambient": 0.2,
       "kd": 1,
-      "ks": 0.8,
-      "shininess": 48,
-      "dirIntensity": 0.7,
-      "dirAzimuth": -40,
-      "dirElevation": 35,
-      "pointIntensity": 1.6,
-      "pointX": 2,
-      "pointY": 0.5,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
       "pointZ": 2,
-      "pointRange": 3,
+      "pointRange": 4,
       "pointR": 1,
-      "pointG": 0.35,
-      "pointB": 0.2,
+      "pointG": 0.6,
+      "pointB": 0.3,
       "spotIntensity": 0,
       "spotX": -2,
-      "spotY": 2.5,
-      "spotZ": 3,
-      "spotAngle": 22,
-      "spotSoftness": 0.4,
-      "spotR": 0.3,
-      "spotG": 0.8,
-      "spotB": 1
-    },
-    {
-      "flipH": false,
-      "flipV": false,
-      "blend": "add",
-      "folder": 0,
-      "id": 3,
-      "name": "Title",
-      "shape": "quad",
-      "media": 4,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
       "in": [
         [
           0,
@@ -210,33 +399,93 @@
       ],
       "out": [
         [
-          0.1,
-          0.86
+          0,
+          0
         ],
         [
-          0.9,
-          0.86
+          1,
+          0
         ],
         [
-          0.9,
-          0.97
+          1,
+          1
         ],
         [
-          0.1,
-          0.97
+          0,
+          1
         ]
-      ],
-      "opacity": 0.0
+      ]
     },
     {
+      "id": 53,
+      "name": "Starscape",
+      "shape": "quad",
+      "media": 13,
+      "folder": 0,
       "flipH": false,
       "flipV": false,
       "blend": "over",
-      "folder": 0,
-      "id": 2,
-      "name": "Backdrop",
-      "shape": "quad",
-      "media": 2,
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
       "in": [
         [
           0,
@@ -257,6 +506,325 @@
       ],
       "out": [
         [
+          -0.034467384749048875,
+          -0.02961240156615096
+        ],
+        [
+          1.0128856940464708,
+          -0.02199650315893532
+        ],
+        [
+          1.00506902094199,
+          1.0120225131155332
+        ],
+        [
+          -0.023288875751697705,
+          1.009992341252291
+        ]
+      ]
+    },
+    {
+      "id": 52,
+      "name": "BL_Portal",
+      "shape": "line",
+      "media": 2,
+      "folder": 7,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 90,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.008,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0.45
+        ],
+        [
+          1,
+          0.45
+        ],
+        [
+          1,
+          0.55
+        ],
+        [
+          0,
+          0.55
+        ]
+      ],
+      "out": [
+        [
+          0.19690413767887097,
+          0.4546613490900161
+        ],
+        [
+          0.47690413767887063,
+          0.4546613490900161
+        ],
+        [
+          0.47690413767887063,
+          0.9546613490900188
+        ],
+        [
+          0.19690413767887097,
+          0.9546613490900188
+        ]
+      ],
+      "lineA": [
+        0.13205052984934162,
+        0.6854824339158238
+      ],
+      "lineB": [
+        0.26828495993068396,
+        0.675293031471897
+      ]
+    },
+    {
+      "id": 51,
+      "name": "BR_Portal",
+      "shape": "line",
+      "media": 2,
+      "folder": 7,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 90,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.008,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0.45
+        ],
+        [
+          1,
+          0.45
+        ],
+        [
+          1,
+          0.55
+        ],
+        [
+          0,
+          0.55
+        ]
+      ],
+      "out": [
+        [
+          0.7232470708169968,
+          0.42977356747449424
+        ],
+        [
+          1.0032470708169967,
+          0.42977356747449424
+        ],
+        [
+          1.0032470708169967,
+          0.9297735674744962
+        ],
+        [
+          0.7232470708169968,
+          0.9297735674744962
+        ]
+      ],
+      "lineA": [
+        0.6632470708169967,
+        0.6797735674744942
+      ],
+      "lineB": [
+        0.7992489745882101,
+        0.6797735674744942
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Intro",
+      "shape": "quad",
+      "media": 12,
+      "folder": 7,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
           0,
           0
         ],
@@ -273,390 +841,7015 @@
           1
         ]
       ],
-      "opacity": 1
+      "out": [
+        [
+          0.20408100587574657,
+          0.05599436234720534
+        ],
+        [
+          0.7346659780827376,
+          0.05599436234720534
+        ],
+        [
+          0.7346659780827376,
+          1.0034675270025426
+        ],
+        [
+          0.20408100587574657,
+          1.0034675270025426
+        ]
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Hard",
+      "shape": "quad",
+      "media": 11,
+      "folder": 4,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.3187813646614555,
+          0.40604387341877723
+        ],
+        [
+          0.5987813646614554,
+          0.40604387341877723
+        ],
+        [
+          0.5987813646614554,
+          0.9060438734187776
+        ],
+        [
+          0.3187813646614555,
+          0.9060438734187776
+        ]
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Drop it",
+      "shape": "quad",
+      "media": 10,
+      "folder": 4,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.3217535404626104,
+          0.4013632638921816
+        ],
+        [
+          0.6017535404626102,
+          0.4013632638921816
+        ],
+        [
+          0.6017535404626102,
+          0.9013632638921811
+        ],
+        [
+          0.3217535404626104,
+          0.9013632638921811
+        ]
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Skrill",
+      "shape": "quad",
+      "media": 9,
+      "folder": 4,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.3173779454137941,
+          0.4021226624572315
+        ],
+        [
+          0.597377945413794,
+          0.4021226624572315
+        ],
+        [
+          0.597377945413794,
+          0.9021226624572299
+        ],
+        [
+          0.3173779454137941,
+          0.9021226624572299
+        ]
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Yo",
+      "shape": "quad",
+      "media": 5,
+      "folder": 4,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.3272208614764796,
+          0.30271159864917135
+        ],
+        [
+          0.6072208614764796,
+          0.30271159864917135
+        ],
+        [
+          0.6072208614764796,
+          0.8027115986491714
+        ],
+        [
+          0.3272208614764796,
+          0.8027115986491714
+        ]
+      ]
+    },
+    {
+      "id": 43,
+      "name": "LaserM",
+      "shape": "quad",
+      "media": 8,
+      "folder": 6,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0.0017394157052952944,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          -0.06514208845784097,
+          -0.5723297569091284
+        ],
+        [
+          0.9557529375335932,
+          -0.5723297569091284
+        ],
+        [
+          0.9557529375335932,
+          1.2506970752184354
+        ],
+        [
+          -0.06514208845784097,
+          1.2506970752184354
+        ]
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Background",
+      "shape": "quad",
+      "media": 2,
+      "folder": 0,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 1,
+      "tintB": 1,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          -0.01438783980066971,
+          -0.01752033160633305
+        ],
+        [
+          0.9877075748340424,
+          -0.02423453770990913
+        ],
+        [
+          0.9839308339007808,
+          1.0187054428953572
+        ],
+        [
+          -0.03578933333682297,
+          1.0545146104148662
+        ]
+      ]
+    },
+    {
+      "id": 21,
+      "name": "RS",
+      "shape": "quad",
+      "media": 2,
+      "folder": 2,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.5176697936563088,
+          0.37746437510939806
+        ],
+        [
+          0.6282529135033531,
+          0.3701394287372766
+        ],
+        [
+          0.6274554391106304,
+          0.4041650028267781
+        ],
+        [
+          0.5171381400049959,
+          0.4048738689536427
+        ]
+      ]
+    },
+    {
+      "id": 20,
+      "name": "LS",
+      "shape": "quad",
+      "media": 2,
+      "folder": 2,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.2735646369423622,
+          0.4947296941440738
+        ],
+        [
+          0.3797951733454553,
+          0.489514246566314
+        ],
+        [
+          0.3804127832094425,
+          0.5202579580526032
+        ],
+        [
+          0.27371904647645084,
+          0.5249244190845967
+        ]
+      ]
+    },
+    {
+      "id": 19,
+      "name": "MM",
+      "shape": "quad",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.41946673849731597,
+          0.31114514478932453
+        ],
+        [
+          0.4776178139049066,
+          0.3134682879145027
+        ],
+        [
+          0.4772911125562131,
+          0.38838951080060674
+        ],
+        [
+          0.42044681263390743,
+          0.38780873498914187
+        ]
+      ]
+    },
+    {
+      "id": 18,
+      "name": "MR",
+      "shape": "circle",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0.21875,
+          0
+        ],
+        [
+          0.78125,
+          0
+        ],
+        [
+          0.78125,
+          1
+        ],
+        [
+          0.21875,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.7651261695765323,
+          0.3486528798393772
+        ],
+        [
+          0.8180768712628543,
+          0.3486528798393772
+        ],
+        [
+          0.8173332617408772,
+          0.4447410740671702
+        ],
+        [
+          0.7651261695765323,
+          0.4432077042792364
+        ]
+      ]
+    },
+    {
+      "id": 17,
+      "name": "ML",
+      "shape": "circle",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0.21875,
+          0
+        ],
+        [
+          0.78125,
+          0
+        ],
+        [
+          0.78125,
+          1
+        ],
+        [
+          0.21875,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.11667064112281086,
+          0.35379414234606843
+        ],
+        [
+          0.17334409562706898,
+          0.35379414234606843
+        ],
+        [
+          0.17334409562706898,
+          0.4549967396750996
+        ],
+        [
+          0.11667064112281086,
+          0.4549967396750996
+        ]
+      ]
+    },
+    {
+      "id": 16,
+      "name": "BR",
+      "shape": "quad",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.7404846131562671,
+          0.5815293087147745
+        ],
+        [
+          0.8412535132867437,
+          0.5815293087147745
+        ],
+        [
+          0.844338140178445,
+          0.8071817690191331
+        ],
+        [
+          0.7422476550371916,
+          0.8085311786926487
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "name": "BL",
+      "shape": "quad",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.09379346400087085,
+          0.600101124489937
+        ],
+        [
+          0.18501991222589798,
+          0.5925096622203012
+        ],
+        [
+          0.19418102476291965,
+          0.7995103978124009
+        ],
+        [
+          0.10403707542457256,
+          0.8077052994557898
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "name": "TR",
+      "shape": "quad",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.7668655836879564,
+          0.14177249920939936
+        ],
+        [
+          0.8116223225319599,
+          0.1342223073155062
+        ],
+        [
+          0.8106422483953685,
+          0.24224825659314453
+        ],
+        [
+          0.7655588082026715,
+          0.2439906106137516
+        ]
+      ]
+    },
+    {
+      "id": 10,
+      "name": "TL",
+      "shape": "quad",
+      "media": 2,
+      "folder": 1,
+      "flipH": false,
+      "flipV": false,
+      "blend": "over",
+      "opacity": 0,
+      "visible": true,
+      "feather": 0,
+      "posX": 0,
+      "posY": 0,
+      "rotation": 0,
+      "spin": 0,
+      "scale": 1,
+      "scaleX": 1,
+      "scaleY": 1,
+      "contentX": 0,
+      "contentY": 0,
+      "contentScale": 1,
+      "contentRotation": 0,
+      "tintR": 1,
+      "tintG": 0,
+      "tintB": 0,
+      "hue": 0,
+      "saturation": 1,
+      "contrast": 1,
+      "brightness": 0,
+      "picture": 0,
+      "textLine": 1,
+      "lineWidth": 0.02,
+      "rotX": -20,
+      "rotY": 30,
+      "rotZ": 0,
+      "spinX": 0,
+      "spinY": 0,
+      "spinZ": 0,
+      "objScale": 1,
+      "fov": 40,
+      "shading": 0,
+      "lightModel": 2,
+      "ambient": 0.2,
+      "kd": 1,
+      "ks": 0.5,
+      "shininess": 32,
+      "dirIntensity": 1,
+      "dirAzimuth": -30,
+      "dirElevation": 30,
+      "dirR": 1,
+      "dirG": 1,
+      "dirB": 1,
+      "pointIntensity": 0,
+      "pointX": 1.5,
+      "pointY": 1,
+      "pointZ": 2,
+      "pointRange": 4,
+      "pointR": 1,
+      "pointG": 0.6,
+      "pointB": 0.3,
+      "spotIntensity": 0,
+      "spotX": -2,
+      "spotY": 2,
+      "spotZ": 2.5,
+      "spotAngle": 25,
+      "spotSoftness": 0.3,
+      "spotR": 0.4,
+      "spotG": 0.7,
+      "spotB": 1,
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "out": [
+        [
+          0.11951512352920227,
+          0.13602795048971897
+        ],
+        [
+          0.16014880730054432,
+          0.1456596271895551
+        ],
+        [
+          0.15806502228641592,
+          0.240494720390742
+        ],
+        [
+          0.1226407915116132,
+          0.2430878784665575
+        ]
+      ]
     }
   ],
-  "folders": [],
-  "presets": [
+  "selectedSurface": 0,
+  "folders": [
     {
-      "slot": 0,
-      "key": 1,
-      "name": "Warm",
-      "fade": 0.5,
-      "surfaces": [
-        {
-          "id": 1,
-          "media": 3,
-          "values": {
-            "pointR": 1,
-            "pointG": 0.35,
-            "pointB": 0.2,
-            "ambient": 0.12,
-            "hue": 0,
-            "ks": 0.8
-          }
-        }
-      ],
-      "folders": []
+      "id": 1,
+      "name": "Posters",
+      "parent": 0,
+      "visible": true,
+      "open": false
     },
     {
-      "slot": 1,
-      "key": 2,
-      "name": "Ice",
-      "fade": 0.8,
-      "surfaces": [
-        {
-          "id": 1,
-          "media": 3,
-          "values": {
-            "pointR": 0.2,
-            "pointG": 0.6,
-            "pointB": 1,
-            "ambient": 0.25,
-            "hue": 160,
-            "ks": 1.5
-          }
-        }
-      ],
-      "folders": []
+      "id": 2,
+      "name": "Shelves",
+      "parent": 0,
+      "visible": true,
+      "open": false
     },
     {
-      "slot": 2,
-      "key": 3,
-      "name": "Spotlight",
-      "fade": 0.3,
-      "surfaces": [
-        {
-          "id": 1,
-          "media": 3,
-          "values": {
-            "spotIntensity": 4,
-            "dirIntensity": 0,
-            "pointIntensity": 0,
-            "ambient": 0.02
-          }
-        }
-      ],
-      "folders": []
+      "id": 4,
+      "name": "Drop_Text",
+      "parent": 0,
+      "visible": true,
+      "open": false
     },
     {
-      "slot": 9,
-      "key": 0,
-      "name": "Dark",
-      "fade": 1.5,
-      "surfaces": [
-        {
-          "id": 1,
-          "media": 3,
-          "values": {
-            "opacity": 0
-          }
-        }
-      ],
-      "folders": []
+      "id": 6,
+      "name": "Lasers",
+      "parent": 0,
+      "visible": true,
+      "open": true
+    },
+    {
+      "id": 7,
+      "name": "Intro_Text",
+      "parent": 0,
+      "visible": true,
+      "open": false
     }
   ],
+  "presets": [],
   "audioAssets": [
     {
       "id": 1,
-      "name": "demo-beat.wav",
-      "bpm": 120,
-      "beatOffset": 0,
-      "path": "music/demo-beat.wav",
-      "pathRel": "music/demo-beat.wav"
+      "name": "Kyoto v2.wav",
+      "bpm": 87.51,
+      "beatOffset": 0.009925273060669815,
+      "path": "music/Kyoto v2.wav",
+      "pathRel": "music/Kyoto v2.wav"
     }
   ],
   "timeline": {
-    "length": 32.0,
+    "length": 128.23376895544598,
     "tracks": [
       {
         "id": 1,
-        "kind": "param",
-        "name": "",
-        "path": "surface/1/rotY",
-        "muted": false,
-        "clipData": [
-          {
-            "keys": [
-              {
-                "t": 0,
-                "v": 30,
-                "curve": "linear"
-              },
-              {
-                "t": 4.0,
-                "v": 390,
-                "curve": "linear"
-              }
-            ]
-          }
-        ],
-        "clips": [
-          {
-            "id": 101,
-            "name": "Clip-1-1",
-            "start": 0,
-            "duration": 32.0,
-            "ghost": false,
-            "data": 0
-          }
-        ]
-      },
-      {
-        "id": 2,
-        "kind": "param",
-        "name": "",
-        "path": "surface/1/pointX",
-        "muted": false,
-        "clipData": [
-          {
-            "keys": [
-              {
-                "t": 0,
-                "v": 2.5,
-                "curve": "smooth"
-              },
-              {
-                "t": 2.0,
-                "v": -2.5,
-                "curve": "smooth"
-              },
-              {
-                "t": 4.0,
-                "v": 2.5,
-                "curve": "smooth"
-              }
-            ]
-          }
-        ],
-        "clips": [
-          {
-            "id": 201,
-            "name": "Clip-2-1",
-            "start": 0,
-            "duration": 32.0,
-            "ghost": false,
-            "data": 0
-          }
-        ]
-      },
-      {
-        "id": 3,
-        "kind": "param",
-        "name": "",
-        "path": "surface/1/lightModel",
-        "muted": false,
-        "clipData": [
-          {
-            "keys": [
-              {
-                "t": 0,
-                "v": 2,
-                "curve": "hold"
-              },
-              {
-                "t": 8.0,
-                "v": 1,
-                "curve": "hold"
-              },
-              {
-                "t": 16.0,
-                "v": 3,
-                "curve": "hold"
-              },
-              {
-                "t": 24.0,
-                "v": 2,
-                "curve": "hold"
-              },
-              {
-                "t": 32.0,
-                "v": 2,
-                "curve": "hold"
-              }
-            ]
-          }
-        ],
-        "clips": [
-          {
-            "id": 301,
-            "name": "Clip-3-1",
-            "start": 0,
-            "duration": 32.0,
-            "ghost": false,
-            "data": 0
-          }
-        ]
-      },
-      {
-        "id": 4,
-        "kind": "param",
-        "name": "",
-        "path": "surface/1/spotIntensity",
-        "muted": false,
-        "clipData": [
-          {
-            "keys": [
-              {
-                "t": 0,
-                "v": 0,
-                "curve": "linear"
-              },
-              {
-                "t": 1.0,
-                "v": 3,
-                "curve": "linear"
-              },
-              {
-                "t": 15.0,
-                "v": 3,
-                "curve": "linear"
-              },
-              {
-                "t": 16.0,
-                "v": 0,
-                "curve": "linear"
-              }
-            ]
-          }
-        ],
-        "clips": [
-          {
-            "id": 401,
-            "name": "Clip-4-1",
-            "start": 8.0,
-            "duration": 16.0,
-            "ghost": false,
-            "data": 0
-          }
-        ]
-      },
-      {
-        "id": 5,
-        "kind": "param",
-        "name": "",
-        "path": "surface/1/dirIntensity",
-        "muted": false,
-        "clipData": [
-          {
-            "keys": [
-              {
-                "t": 0,
-                "v": 1.4,
-                "curve": "linear"
-              },
-              {
-                "t": 0.25,
-                "v": 0.4,
-                "curve": "linear"
-              },
-              {
-                "t": 0.5,
-                "v": 1.4,
-                "curve": "linear"
-              }
-            ]
-          }
-        ],
-        "clips": [
-          {
-            "id": 501,
-            "name": "Clip-5-1",
-            "start": 0,
-            "duration": 32.0,
-            "ghost": false,
-            "data": 0
-          }
-        ]
-      },
-      {
-        "id": 6,
-        "kind": "param",
-        "name": "",
-        "path": "surface/3/opacity",
-        "muted": false,
-        "clipData": [
-          {
-            "keys": [
-              {
-                "t": 0,
-                "v": 0,
-                "curve": "smooth"
-              },
-              {
-                "t": 2.0,
-                "v": 0,
-                "curve": "smooth"
-              },
-              {
-                "t": 3.0,
-                "v": 1,
-                "curve": "smooth"
-              },
-              {
-                "t": 30.0,
-                "v": 1,
-                "curve": "smooth"
-              },
-              {
-                "t": 32.0,
-                "v": 0,
-                "curve": "smooth"
-              }
-            ]
-          }
-        ],
-        "clips": [
-          {
-            "id": 601,
-            "name": "Clip-6-1",
-            "start": 0,
-            "duration": 32.0,
-            "ghost": false,
-            "data": 0
-          }
-        ]
-      },
-      {
-        "id": 7,
         "kind": "audio",
         "name": "Audio-1",
         "path": "audio/1",
         "muted": false,
         "audioClips": [
           {
-            "id": 900,
-            "name": "demo-beat",
+            "id": 1,
+            "name": "Kyoto v2.wav",
             "asset": 1,
             "start": 0,
-            "duration": 32.0,
+            "duration": 93.257125,
             "offset": 0,
             "gain": 1
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "kind": "param",
+        "name": "",
+        "path": "surface/10/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.08151485662490643,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15279182058399865,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.02807292534417627,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.055377190742222915,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12359685985283164,
+                "v": 0.012820904071514424,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3148588681397939,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31061258494887767,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 8,
+            "name": "Clip-9",
+            "start": 10.875776561826578,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 9,
+            "name": "Clip-10",
+            "start": 11.558628417767233,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 10,
+            "name": "Clip-11",
+            "start": 12.24914896532389,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 11,
+            "name": "Clip-12",
+            "start": 12.920994633385789,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 12,
+            "name": "Clip-13",
+            "start": 13.637173695530949,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 21,
+            "name": "Clip-22",
+            "start": 14.309132233644243,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 22,
+            "name": "Clip-23",
+            "start": 14.99442420681613,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 23,
+            "name": "Clip-24",
+            "start": 15.689716103694074,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 40,
+            "name": "Clip-41",
+            "start": 16.356674794395264,
+            "duration": 0.1819585381132951,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 46,
+            "name": "Clip-47",
+            "start": 16.874466767567153,
+            "duration": 0.15279182058399865,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 52,
+            "name": "Clip-53",
+            "start": 17.272006500463636,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 58,
+            "name": "Clip-59",
+            "start": 17.79217532862651,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 64,
+            "name": "Clip-65",
+            "start": 18.29317751936873,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 70,
+            "name": "Clip-71",
+            "start": 18.81526316042833,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 76,
+            "name": "Clip-77",
+            "start": 19.295182076329237,
+            "duration": 1.3110769020998596,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 85,
+            "name": "Clip-86",
+            "start": 23.321546802028788,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 124,
+            "name": "Clip-125",
+            "start": 28.80663422060952,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 7
+          },
+          {
+            "id": 144,
+            "name": "Clip-145",
+            "start": 32.55890030428274,
+            "duration": 0.3148588681397939,
+            "ghost": false,
+            "data": 8
+          },
+          {
+            "id": 149,
+            "name": "Clip-150",
+            "start": 34.334779891644075,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 9
+          },
+          {
+            "id": 171,
+            "name": "Clip-172",
+            "start": 37.64376273534542,
+            "duration": 0.7617744677803842,
+            "ghost": false,
+            "data": 10
+          },
+          {
+            "id": 183,
+            "name": "Clip-184",
+            "start": 39.629214942544486,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 11
+          },
+          {
+            "id": 223,
+            "name": "Clip-224",
+            "start": 42.96927900061395,
+            "duration": 0.9213456210925841,
+            "ghost": false,
+            "data": 12
+          },
+          {
+            "id": 229,
+            "name": "Clip-230",
+            "start": 45.307481031824736,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 13
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "kind": "param",
+        "name": "",
+        "path": "surface/15/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.07901500921279947,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15029182058399737,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.02807292534417627,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.055377190742222915,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12359685985283164,
+                "v": 0.012820904071514424,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3148588681397939,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31061258494887767,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.7136388663486315,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 13,
+            "name": "Clip-14",
+            "start": 11.300339593719633,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 14,
+            "name": "Clip-15",
+            "start": 11.98684555057497,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 15,
+            "name": "Clip-16",
+            "start": 12.653783054915658,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 16,
+            "name": "Clip-17",
+            "start": 13.34217154118994,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 17,
+            "name": "Clip-18",
+            "start": 14.018893309934924,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 18,
+            "name": "Clip-19",
+            "start": 14.717281796209205,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 19,
+            "name": "Clip-20",
+            "start": 15.390670282483487,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 20,
+            "name": "Clip-21",
+            "start": 16.089892051228475,
+            "duration": 0.1042217687449849,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 43,
+            "name": "Clip-44",
+            "start": 16.54500807686597,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 48,
+            "name": "Clip-49",
+            "start": 17.09192231082189,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 54,
+            "name": "Clip-55",
+            "start": 17.446425305680457,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 60,
+            "name": "Clip-61",
+            "start": 17.94780331579781,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 66,
+            "name": "Clip-67",
+            "start": 18.46930623817713,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 72,
+            "name": "Clip-73",
+            "start": 18.9869757979771,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 77,
+            "name": "Clip-78",
+            "start": 19.34309871374989,
+            "duration": 1.3101185395205164,
+            "ghost": false,
+            "data": 7
+          },
+          {
+            "id": 100,
+            "name": "Clip-101",
+            "start": 23.321546802028788,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 8
+          },
+          {
+            "id": 126,
+            "name": "Clip-127",
+            "start": 28.80663422060952,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 9
+          },
+          {
+            "id": 141,
+            "name": "Clip-142",
+            "start": 32.23481385722248,
+            "duration": 0.3148588681397939,
+            "ghost": false,
+            "data": 10
+          },
+          {
+            "id": 150,
+            "name": "Clip-151",
+            "start": 34.334779891644075,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 11
+          },
+          {
+            "id": 176,
+            "name": "Clip-177",
+            "start": 37.64376273534542,
+            "duration": 1.7136388663486315,
+            "ghost": false,
+            "data": 12
+          },
+          {
+            "id": 184,
+            "name": "Clip-185",
+            "start": 39.629214942544486,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 13
+          },
+          {
+            "id": 222,
+            "name": "Clip-223",
+            "start": 42.96927900061395,
+            "duration": 0.9213456210925841,
+            "ghost": false,
+            "data": 14
+          },
+          {
+            "id": 231,
+            "name": "Clip-232",
+            "start": 45.307481031824736,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 15
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "kind": "param",
+        "name": "",
+        "path": "surface/14/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03239274842877293,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.0644902066638906,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10366955979997083,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.02807292534417627,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.055377190742222915,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12359685985283164,
+                "v": 0.012820904071514424,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3148588681397939,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31061258494887767,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 24,
+            "name": "Clip-25",
+            "start": 10.875776561826578,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 25,
+            "name": "Clip-26",
+            "start": 11.558628417767233,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 26,
+            "name": "Clip-27",
+            "start": 12.24914896532389,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 27,
+            "name": "Clip-28",
+            "start": 12.920994633385789,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 28,
+            "name": "Clip-29",
+            "start": 13.637173695530949,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 29,
+            "name": "Clip-30",
+            "start": 14.309132233644243,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 30,
+            "name": "Clip-31",
+            "start": 14.99442420681613,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 31,
+            "name": "Clip-32",
+            "start": 15.689716103694074,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 7
+          },
+          {
+            "id": 42,
+            "name": "Clip-43",
+            "start": 16.54500807686597,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 8
+          },
+          {
+            "id": 49,
+            "name": "Clip-50",
+            "start": 17.09192231082189,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 9
+          },
+          {
+            "id": 55,
+            "name": "Clip-56",
+            "start": 17.446425305680457,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 10
+          },
+          {
+            "id": 61,
+            "name": "Clip-62",
+            "start": 17.94780331579781,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 11
+          },
+          {
+            "id": 67,
+            "name": "Clip-68",
+            "start": 18.46930623817713,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 12
+          },
+          {
+            "id": 73,
+            "name": "Clip-74",
+            "start": 18.9869757979771,
+            "duration": 0.10366955979997172,
+            "ghost": false,
+            "data": 13
+          },
+          {
+            "id": 83,
+            "name": "Clip-84",
+            "start": 19.34309871374989,
+            "duration": 1.3101185395205164,
+            "ghost": false,
+            "data": 14
+          },
+          {
+            "id": 102,
+            "name": "Clip-103",
+            "start": 23.54514279368756,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 15
+          },
+          {
+            "id": 125,
+            "name": "Clip-126",
+            "start": 29.035050389700928,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 16
+          },
+          {
+            "id": 145,
+            "name": "Clip-146",
+            "start": 32.55890030428274,
+            "duration": 0.3148588681397939,
+            "ghost": false,
+            "data": 17
+          },
+          {
+            "id": 152,
+            "name": "Clip-153",
+            "start": 34.562327585509465,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 18
+          },
+          {
+            "id": 177,
+            "name": "Clip-178",
+            "start": 37.64376273534542,
+            "duration": 0.7617744677803842,
+            "ghost": false,
+            "data": 19
+          },
+          {
+            "id": 186,
+            "name": "Clip-187",
+            "start": 39.81300768549303,
+            "duration": 1.1913952299479078,
+            "ghost": false,
+            "data": 20
+          },
+          {
+            "id": 221,
+            "name": "Clip-222",
+            "start": 42.96927900061395,
+            "duration": 0.9213456210925841,
+            "ghost": false,
+            "data": 21
+          },
+          {
+            "id": 230,
+            "name": "Clip-231",
+            "start": 45.53289837112261,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 22
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "kind": "param",
+        "name": "",
+        "path": "surface/16/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.009925273060669815,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04540504920710267,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.09236617890430132,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.068181574154206,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1819585381132951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.08151485662490643,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11111246744791714,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15279182058399865,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.030100226783126516,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05969783760613723,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10137719074221874,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.02807292534417627,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.055377190742222915,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12359685985283164,
+                "v": 0.012820904071514424,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3148588681397939,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31061258494887767,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 32,
+            "name": "Clip-33",
+            "start": 11.300339593719633,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 33,
+            "name": "Clip-34",
+            "start": 11.98684555057497,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 34,
+            "name": "Clip-35",
+            "start": 12.653783054915658,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 35,
+            "name": "Clip-36",
+            "start": 13.34217154118994,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 36,
+            "name": "Clip-37",
+            "start": 14.018893309934924,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 37,
+            "name": "Clip-38",
+            "start": 14.717281796209205,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 38,
+            "name": "Clip-39",
+            "start": 15.390670282483487,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 39,
+            "name": "Clip-40",
+            "start": 16.089892051228475,
+            "duration": 0.1042217687449849,
+            "ghost": false,
+            "data": 7
+          },
+          {
+            "id": 41,
+            "name": "Clip-42",
+            "start": 16.36250807686597,
+            "duration": 0.1819585381132951,
+            "ghost": false,
+            "data": 8
+          },
+          {
+            "id": 47,
+            "name": "Clip-48",
+            "start": 16.874466767567153,
+            "duration": 0.15279182058399865,
+            "ghost": false,
+            "data": 9
+          },
+          {
+            "id": 53,
+            "name": "Clip-54",
+            "start": 17.272006500463636,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 10
+          },
+          {
+            "id": 59,
+            "name": "Clip-60",
+            "start": 17.79217532862651,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 11
+          },
+          {
+            "id": 65,
+            "name": "Clip-66",
+            "start": 18.29317751936873,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 12
+          },
+          {
+            "id": 71,
+            "name": "Clip-72",
+            "start": 18.81526316042833,
+            "duration": 0.10137719074221963,
+            "ghost": false,
+            "data": 13
+          },
+          {
+            "id": 82,
+            "name": "Clip-83",
+            "start": 19.295182076329237,
+            "duration": 1.3110769020998596,
+            "ghost": false,
+            "data": 14
+          },
+          {
+            "id": 104,
+            "name": "Clip-105",
+            "start": 23.54514279368756,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 15
+          },
+          {
+            "id": 128,
+            "name": "Clip-129",
+            "start": 29.035050389700928,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 16
+          },
+          {
+            "id": 140,
+            "name": "Clip-141",
+            "start": 32.23481385722248,
+            "duration": 0.3148588681397939,
+            "ghost": false,
+            "data": 17
+          },
+          {
+            "id": 153,
+            "name": "Clip-154",
+            "start": 34.562327585509465,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 18
+          },
+          {
+            "id": 178,
+            "name": "Clip-179",
+            "start": 37.64376273534542,
+            "duration": 0.7617744677803842,
+            "ghost": false,
+            "data": 19
+          },
+          {
+            "id": 187,
+            "name": "Clip-188",
+            "start": 39.81300768549303,
+            "duration": 1.1943103293236348,
+            "ghost": false,
+            "data": 20
+          },
+          {
+            "id": 214,
+            "name": "Clip-215",
+            "start": 42.96927900061395,
+            "duration": 0.9213456210925841,
+            "ghost": false,
+            "data": 21
+          },
+          {
+            "id": 233,
+            "name": "Clip-234",
+            "start": 45.53289837112261,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 22
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "kind": "param",
+        "name": "",
+        "path": "surface/17/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.02807292534417627,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.055377190742222915,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12359685985283164,
+                "v": 0.012820904071514424,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3148588681397939,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31061258494887767,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 44,
+            "name": "Clip-45",
+            "start": 16.73108902835118,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 50,
+            "name": "Clip-51",
+            "start": 17.259616420388706,
+            "duration": 0.15436082709611654,
+            "ghost": true,
+            "data": 0
+          },
+          {
+            "id": 56,
+            "name": "Clip-57",
+            "start": 17.601810961016323,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 62,
+            "name": "Clip-63",
+            "start": 18.116505238429824,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 68,
+            "name": "Clip-69",
+            "start": 18.62449106552594,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 74,
+            "name": "Clip-75",
+            "start": 19.125768442304675,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 80,
+            "name": "Clip-81",
+            "start": 19.38334871374989,
+            "duration": 1.318743539520515,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 101,
+            "name": "Clip-102",
+            "start": 23.321546802028788,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 127,
+            "name": "Clip-128",
+            "start": 28.80663422060952,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 7
+          },
+          {
+            "id": 142,
+            "name": "Clip-143",
+            "start": 32.407843151507784,
+            "duration": 0.3148588681397939,
+            "ghost": false,
+            "data": 8
+          },
+          {
+            "id": 151,
+            "name": "Clip-152",
+            "start": 34.334779891644075,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 9
+          },
+          {
+            "id": 179,
+            "name": "Clip-180",
+            "start": 37.64376273534542,
+            "duration": 0.7617744677803842,
+            "ghost": false,
+            "data": 10
+          },
+          {
+            "id": 185,
+            "name": "Clip-186",
+            "start": 39.629214942544486,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 11
+          },
+          {
+            "id": 220,
+            "name": "Clip-221",
+            "start": 43.03427900061395,
+            "duration": 0.8563456210925864,
+            "ghost": false,
+            "data": 12
+          },
+          {
+            "id": 232,
+            "name": "Clip-233",
+            "start": 45.307481031824736,
+            "duration": 1.3712718546451832,
+            "ghost": false,
+            "data": 13
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "kind": "param",
+        "name": "",
+        "path": "surface/18/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.03960069896293561,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08253159225664675,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1533776629220247,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.02807292534417627,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.055377190742222915,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12359685985283164,
+                "v": 0.012820904071514424,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3148588681397939,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31061258494887767,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.42541613790466926,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 45,
+            "name": "Clip-46",
+            "start": 16.73108902835118,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 51,
+            "name": "Clip-52",
+            "start": 17.259616420388706,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 57,
+            "name": "Clip-58",
+            "start": 17.601810961016323,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 63,
+            "name": "Clip-64",
+            "start": 18.116505238429824,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 69,
+            "name": "Clip-70",
+            "start": 18.62449106552594,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 75,
+            "name": "Clip-76",
+            "start": 19.125768442304675,
+            "duration": 0.15436082709611654,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 84,
+            "name": "Clip-85",
+            "start": 19.38334871374989,
+            "duration": 1.318743539520515,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 103,
+            "name": "Clip-104",
+            "start": 23.54514279368756,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 7
+          },
+          {
+            "id": 129,
+            "name": "Clip-130",
+            "start": 29.035050389700928,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 8
+          },
+          {
+            "id": 143,
+            "name": "Clip-144",
+            "start": 32.407843151507784,
+            "duration": 0.3148588681397939,
+            "ghost": false,
+            "data": 9
+          },
+          {
+            "id": 154,
+            "name": "Clip-155",
+            "start": 34.562327585509465,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 10
+          },
+          {
+            "id": 180,
+            "name": "Clip-181",
+            "start": 37.64376273534542,
+            "duration": 0.7617744677803842,
+            "ghost": false,
+            "data": 11
+          },
+          {
+            "id": 188,
+            "name": "Clip-189",
+            "start": 39.81300768549303,
+            "duration": 1.1870227143229073,
+            "ghost": false,
+            "data": 12
+          },
+          {
+            "id": 226,
+            "name": "Clip-227",
+            "start": 43.03427900061395,
+            "duration": 0.8563456210925864,
+            "ghost": false,
+            "data": 13
+          },
+          {
+            "id": 234,
+            "name": "Clip-235",
+            "start": 45.53289837112261,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 14
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "kind": "param",
+        "name": "",
+        "path": "surface/19/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.2037494966693174,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.2037494966693174,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.2037494966693174,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.32019788354683243,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.2037494966693174,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.2037494966693174,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 105,
+            "name": "Clip-106",
+            "start": 23.447207527050434,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 130,
+            "name": "Clip-131",
+            "start": 28.924127705843773,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 155,
+            "name": "Clip-156",
+            "start": 34.50539188618764,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 169,
+            "name": "Clip-170",
+            "start": 37.800696837282146,
+            "duration": 0.604840365843657,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 191,
+            "name": "Clip-192",
+            "start": 39.74781964272621,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 227,
+            "name": "Clip-228",
+            "start": 43.03427900061395,
+            "duration": 0.8563456210925864,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 235,
+            "name": "Clip-236",
+            "start": 45.43366106152921,
+            "duration": 1.199507269467695,
+            "ghost": false,
+            "data": 6
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "kind": "param",
+        "name": "",
+        "path": "surface/20/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3251598088353802,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3420827791400214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.36807637377678404,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.4118264500707305,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3251598088353802,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3420827791400214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.36807637377678404,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.4118264500707305,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3251598088353802,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3420827791400214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.36807637377678404,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.4118264500707305,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15484785676445512,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3251598088353802,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3420827791400214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.36807637377678404,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.4118264500707305,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3251598088353802,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3420827791400214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.36807637377678404,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.4118264500707305,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 134,
+            "name": "Clip-135",
+            "start": 8.237556400931771,
+            "duration": 0.016666666666666666,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 106,
+            "name": "Clip-107",
+            "start": 23.394707527050436,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 131,
+            "name": "Clip-132",
+            "start": 28.858251672388402,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 156,
+            "name": "Clip-157",
+            "start": 34.43602693605844,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 167,
+            "name": "Clip-168",
+            "start": 37.72501484767821,
+            "duration": 0.7006359273225939,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 189,
+            "name": "Clip-190",
+            "start": 39.68935874527098,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 224,
+            "name": "Clip-225",
+            "start": 42.96927900061395,
+            "duration": 0.9213456210925841,
+            "ghost": false,
+            "data": 6
+          },
+          {
+            "id": 236,
+            "name": "Clip-237",
+            "start": 45.38868891070192,
+            "duration": 1.2444794202949794,
+            "ghost": false,
+            "data": 7
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "kind": "param",
+        "name": "",
+        "path": "surface/21/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.011355195533123918,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.035956233246512426,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.07722041071292463,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12432652636467978,
+                "v": 0.011696263363486841,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1487494966693177,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.18224309130608063,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3876598088353802,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.011355195533123918,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.035956233246512426,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.07722041071292463,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12432652636467978,
+                "v": 0.011696263363486841,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1487494966693177,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.18224309130608063,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3876598088353802,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.011355195533123918,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.035956233246512426,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.07722041071292463,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12432652636467978,
+                "v": 0.011696263363486841,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1487494966693177,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.18224309130608063,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3876598088353802,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.02135519553312548,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.04512287448186214,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.08388712824222022,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15484785676445512,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.011355195533123918,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.035956233246512426,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.07722041071292463,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12432652636467978,
+                "v": 0.011696263363486841,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1487494966693177,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.18224309130608063,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3876598088353802,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.03133114932317227,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06663721598024619,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12234859942813614,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.011355195533123918,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.035956233246512426,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.07722041071292463,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.12432652636467978,
+                "v": 0.011696263363486841,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.1487494966693177,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.18224309130608063,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3876598088353802,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 107,
+            "name": "Clip-108",
+            "start": 23.51220752705044,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 132,
+            "name": "Clip-133",
+            "start": 28.99358597547055,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 157,
+            "name": "Clip-158",
+            "start": 34.54495559586717,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 181,
+            "name": "Clip-182",
+            "start": 37.72501484767821,
+            "duration": 0.7006359273225939,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 190,
+            "name": "Clip-191",
+            "start": 39.80757218287238,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 4
+          },
+          {
+            "id": 225,
+            "name": "Clip-226",
+            "start": 42.96927900061395,
+            "duration": 0.9213456210925841,
+            "ghost": false,
+            "data": 5
+          },
+          {
+            "id": 237,
+            "name": "Clip-238",
+            "start": 45.48514999334605,
+            "duration": 1.1476758629864108,
+            "ghost": false,
+            "data": 6
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "kind": "param",
+        "name": "",
+        "path": "surface/10/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 108,
+            "name": "Clip-109",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "kind": "param",
+        "name": "",
+        "path": "surface/17/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 109,
+            "name": "Clip-110",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "kind": "param",
+        "name": "",
+        "path": "surface/15/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 110,
+            "name": "Clip-111",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "kind": "param",
+        "name": "",
+        "path": "surface/20/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 111,
+            "name": "Clip-112",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "kind": "param",
+        "name": "",
+        "path": "surface/19/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 112,
+            "name": "Clip-113",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "kind": "param",
+        "name": "",
+        "path": "surface/21/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 113,
+            "name": "Clip-114",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "kind": "param",
+        "name": "",
+        "path": "surface/14/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 114,
+            "name": "Clip-115",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 26,
+        "kind": "param",
+        "name": "",
+        "path": "surface/18/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 115,
+            "name": "Clip-116",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "kind": "param",
+        "name": "",
+        "path": "surface/16/brightness",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.026081717441211794,
+                "v": -0.001781789076791357,
+                "curve": "smooth"
+              },
+              {
+                "t": 8.213772518529588,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 116,
+            "name": "Clip-117",
+            "start": 16.470374868840295,
+            "duration": 8.213772518529588,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 32,
+        "kind": "param",
+        "name": "",
+        "path": "surface/29/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.15654072077113668,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26151184628991686,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.11549918855562069,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.22719599825805403,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3635137045699537,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.4888034928361584,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 135,
+            "name": "Clip-136",
+            "start": 31.66839925713006,
+            "duration": 0.527145336962807,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 160,
+            "name": "Clip-161",
+            "start": 37.124909387000756,
+            "duration": 0.527145336962807,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 193,
+            "name": "Clip-194",
+            "start": 42.42955324412977,
+            "duration": 0.527145336962807,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 240,
+            "name": "Clip-241",
+            "start": 48.1250523249938,
+            "duration": 1.442329279687165,
+            "ghost": false,
+            "data": 3
+          }
+        ]
+      },
+      {
+        "id": 33,
+        "kind": "param",
+        "name": "",
+        "path": "surface/43/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.050894080923264085,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10103337600263274,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.050894080923264085,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10103337600263274,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.050894080923264085,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10103337600263274,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 182,
+            "name": "Clip-183",
+            "start": 38.40809785200853,
+            "duration": 1.2149024190852202,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 192,
+            "name": "Clip-193",
+            "start": 41.004413455786725,
+            "duration": 1.415702788815146,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 228,
+            "name": "Clip-229",
+            "start": 43.890624621706536,
+            "duration": 1.415702788815146,
+            "ghost": false,
+            "data": 2
+          }
+        ]
+      },
+      {
+        "id": 34,
+        "kind": "param",
+        "name": "",
+        "path": "surface/45/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05269231160506038,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.19824753472654422,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.23654104085772332,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 241,
+            "name": "Clip-242",
+            "start": 26.20257652412026,
+            "duration": 0.23654104085772332,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 35,
+        "kind": "param",
+        "name": "",
+        "path": "surface/46/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05269231160506038,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.26145263077214054,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.30696982208748125,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 242,
+            "name": "Clip-243",
+            "start": 26.363298724840263,
+            "duration": 0.30696982208748125,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "kind": "param",
+        "name": "",
+        "path": "surface/47/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.05269231160506038,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.31382286036943796,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.3539224531286429,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 243,
+            "name": "Clip-244",
+            "start": 26.61250792775851,
+            "duration": 0.3539224531286429,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 37,
+        "kind": "param",
+        "name": "",
+        "path": "surface/49/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.06894510727346415,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.5034391404981449,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.546556581178951,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 244,
+            "name": "Clip-245",
+            "start": 26.888805784785387,
+            "duration": 0.546556581178951,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 38,
+        "kind": "param",
+        "name": "",
+        "path": "surface/50/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.56299479245207,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 2.8328721647543027,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 3.319295583220807,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 245,
+            "name": "Clip-246",
+            "start": 7.461592018145243,
+            "duration": 3.319295583220807,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 39,
+        "kind": "param",
+        "name": "",
+        "path": "surface/51/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.0379385213118502,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.5526857316219367,
+                "v": 0.4,
+                "curve": "smooth"
+              },
+              {
+                "t": 2.136018047702665,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 2.8203208088997425,
+                "v": 0.3833343505859375,
+                "curve": "smooth"
+              },
+              {
+                "t": 3.5314322590950553,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 4.036038464326175,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 246,
+            "name": "Clip-247",
+            "start": 6.513981952297328,
+            "duration": 4.036038464326175,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 40,
+        "kind": "param",
+        "name": "",
+        "path": "surface/52/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.0379385213118502,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.5526857316219367,
+                "v": 0.4,
+                "curve": "smooth"
+              },
+              {
+                "t": 2.136018047702665,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 2.8203208088997425,
+                "v": 0.3833343505859375,
+                "curve": "smooth"
+              },
+              {
+                "t": 3.5314322590950553,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 4.036038464326175,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 247,
+            "name": "Clip-248",
+            "start": 6.944061645895962,
+            "duration": 4.036038464326175,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "kind": "param",
+        "name": "",
+        "path": "surface/53/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.22541106403249245,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 13.713201443354578,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 14.299736218196996,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 248,
+            "name": "Clip-249",
+            "start": 49.63547032326798,
+            "duration": 14.299736218196996,
+            "ghost": false,
+            "data": 0
+          }
+        ]
+      },
+      {
+        "id": 42,
+        "kind": "param",
+        "name": "",
+        "path": "surface/54/opacity",
+        "muted": false,
+        "clipData": [
+          {
+            "keys": [
+              {
+                "t": 0.031112634111071458,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10416254100019984,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.4162922932507058,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.447925513704984,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.031112634111071458,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10416254100019984,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.4162922932507058,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.447925513704984,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.031112634111071458,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10416254100019984,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.4162922932507058,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.447925513704984,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.031112634111071458,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10416254100019984,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.4162922932507058,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.447925513704984,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          },
+          {
+            "keys": [
+              {
+                "t": 0.031112634111071458,
+                "v": 0,
+                "curve": "smooth"
+              },
+              {
+                "t": 0.10416254100019984,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.4162922932507058,
+                "v": 1,
+                "curve": "smooth"
+              },
+              {
+                "t": 1.447925513704984,
+                "v": 0,
+                "curve": "smooth"
+              }
+            ]
+          }
+        ],
+        "clips": [
+          {
+            "id": 249,
+            "name": "Clip-250",
+            "start": 27.358708706904537,
+            "duration": 1.447925513704984,
+            "ghost": false,
+            "data": 0
+          },
+          {
+            "id": 250,
+            "name": "Clip-251",
+            "start": 30.190720660938588,
+            "duration": 1.447925513704984,
+            "ghost": false,
+            "data": 1
+          },
+          {
+            "id": 251,
+            "name": "Clip-252",
+            "start": 32.880063117804404,
+            "duration": 1.447925513704984,
+            "ghost": false,
+            "data": 2
+          },
+          {
+            "id": 252,
+            "name": "Clip-253",
+            "start": 35.69849058593482,
+            "duration": 1.447925513704984,
+            "ghost": false,
+            "data": 3
+          },
+          {
+            "id": 253,
+            "name": "Clip-254",
+            "start": 46.6331683309969,
+            "duration": 1.447925513704984,
+            "ghost": false,
+            "data": 4
           }
         ]
       }
     ],
     "markers": [],
     "counters": {
-      "track": 8,
-      "clip": 1000,
+      "track": 43,
+      "clip": 254,
       "marker": 1,
       "audioTrack": 1
     }
   },
   "transport": {
     "avOffset": 0,
-    "loop": true
+    "loop": false
   },
   "counters": {
-    "surface": 4,
+    "surface": 55,
     "asset": 2,
-    "folder": 1,
+    "folder": 8,
     "shape": [
-      1,
+      32,
+      6,
       0,
-      0,
-      0,
+      15,
       0,
       1
     ]

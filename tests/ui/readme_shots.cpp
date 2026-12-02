@@ -1,5 +1,5 @@
 // Makes the desktop app's pictures for the README (not a test): run with MAPHAPPY_TEST_SHOTS=<folder> and the show to open.
-//   readme_shots web/show/show.maphappy
+//   readme_shots web/show/show.maphappy   (or web/tests/demo-show/show.maphappy)
 #include "UiTest.h"
 #include "ProjectIO.h"
 

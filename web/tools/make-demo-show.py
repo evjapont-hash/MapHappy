@@ -1,4 +1,4 @@
-"""Writes the demo show in web/show/: a MapHappy project (show.maphappy) and a synthesized beat (music/demo-beat.wav).
+"""Writes the demo show in web/tests/demo-show/ (what the tests use): a MapHappy project (show.maphappy) and a synthesized beat (music/demo-beat.wav).
 
 The project is an ordinary MapHappy file: open it in the desktop app to change it, save it, and the web player
 plays the new version. Run:  python web/tools/make-demo-show.py
@@ -6,7 +6,7 @@ plays the new version. Run:  python web/tools/make-demo-show.py
 import json, math, os, random, struct, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHOW = os.path.join(HERE, '..', 'show')
+SHOW = os.path.join(HERE, '..', 'tests', 'demo-show')
 BPM, BEATS = 120, 64
 BEAT = 60.0 / BPM
 LENGTH = BEATS * BEAT                       # 32 seconds

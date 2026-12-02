@@ -108,7 +108,7 @@ async function run() {
 
   // ---- the demo show: timeline, music track, presets
   try {
-    const r = await fetch('../show/show.maphappy');
+    const r = await fetch('demo-show/show.maphappy');
     const show = build(await r.json());
     expect('the demo show loads without warnings', show.warnings.length === 0 && show.audioAssets.size === 1 && show.timeline.tracks.filter(t => t.kind === 'audio').length === 1);
     const cube = show.surfaces.find(s => s.name === 'Cube'), title = show.surfaces.find(s => s.name === 'Title');
