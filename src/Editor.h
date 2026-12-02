@@ -202,6 +202,22 @@ private:
     void drawSurfaceOverlay(const View& v, const Surface& s, const Vec2 q[4], bool selected, bool isStage) {
         ImDrawList* dl = ImGui::GetWindowDrawList();
         ImU32 col = selected ? kAccent : IM_COL32(255, 255, 255, 110);
+        if (isStage && s.shape == Shape::Line) {                     // a line: its middle as drawn, and its points
+            std::vector<Vec2> path; float hw = 0.0f;
+            if (linePath(s, proj_.stageAspect(), path, hw)) {
+                std::vector<ImVec2> sp; for (Vec2 pt : path) sp.push_back(v.toScreen(pt));
+                overlayPolyline(dl, sp.data(), (int)sp.size(), col, s.lineClosed && sp.size() > 2 ? ImDrawFlags_Closed : ImDrawFlags_None, selected ? 1.5f : 1.0f);
+            }
+            if (!selected) return;
+            for (Vec2 pt : s.linePts) { const ImVec2 c = v.toScreen(pt); dl->AddCircleFilled(c, 7.0f, IM_COL32(0, 0, 0, 255)); dl->AddCircleFilled(c, 5.5f, kAccent); }
+            Vec2 lq[4];
+            if (lineQuad(s, proj_.stageAspect(), lq)) {
+                const ImVec2 c = v.toScreen(quadCenter(lq));
+                dl->AddCircle(c, 6.0f, kAccent, 0, 1.5f);
+                dl->AddLine(ImVec2(c.x - 9, c.y), ImVec2(c.x + 9, c.y), kAccent, 1.5f); dl->AddLine(ImVec2(c.x, c.y - 9), ImVec2(c.x, c.y + 9), kAccent, 1.5f);
+            }
+            return;
+        }
         ImVec2 p[4];
         for (int i = 0; i < 4; i++) p[i] = v.toScreen(q[i]);
         overlayPolyline(dl, p, 4, col, ImDrawFlags_Closed, selected ? 1.5f : 1.0f);
@@ -222,13 +238,6 @@ private:
             dl->AddCircleFilled(c, r, IM_COL32(0, 0, 0, 255));
             dl->AddCircleFilled(c, r - 1.5f, ring);
         };
-        if (isStage && s.shape == Shape::Line) {                     // a line: its two ends, and a move handle in the middle
-            const ImVec2 a = v.toScreen(s.lineA), b = v.toScreen(s.lineB);
-            dl->AddLine(a, b, kAccentDim, 1.0f);
-            cornerHandle(a, 8.0f, kAccent); cornerHandle(b, 8.0f, kAccent);
-            moveHandle(ImVec2((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f));
-            return;
-        }
         const bool freeform = isStage && s.shape == Shape::Freeform;
         dl->AddLine(p[0], p[2], kAccentDim, 1.0f);
         dl->AddLine(p[1], p[3], kAccentDim, 1.0f);
@@ -261,7 +270,7 @@ private:
 
     enum Panel { PanelInput = 0, PanelStage = 1 };
     // Drag handles: 0..3 corners, 4 move everything, 10 / 11 a line's ends, 100 + i freeform point i.
-    static constexpr int kHandleMove = 4, kHandleLineA = 10, kHandleLineB = 11, kHandlePoint = 100;
+    static constexpr int kHandleMove = 4, kHandlePoint = 100, kHandleLinePt = 200;      // + the point's index
     struct Drag { int handle = -1; Panel panel = PanelInput; int surfaceId = 0; Vec2 prev{0, 0}; };
 
     // Freeform points on the stage (through the MAPPED quad), and a stage position back to the quad's unit square.
@@ -278,6 +287,42 @@ private:
         if (!std::isfinite(unit.x) || !std::isfinite(unit.y)) return false;
         unit = clampUnit(unit);                                       // points stay inside the quad: the picture ends at its edges
         return true;
+    }
+
+    // Is a stage point on a line (within a few pixels)? `effective` = where its transform draws it, else where it is mapped.
+    bool lineHit(const Surface& s, Vec2 p, const View& v, bool effective) const {
+        std::vector<Vec2> pts = s.linePts; float hw = std::max(0.0005f, s.lineWidth) * 0.5f;
+        if (effective && !linePath(s, proj_.stageAspect(), pts, hw)) return false;
+        return pts.size() >= 2 && lineDistance(pts, s.lineClosed && pts.size() > 2, p, proj_.stageAspect()) <= hw + 6.0f / std::max(1.0f, v.size.y);
+    }
+    // Lines on the stage: double-click the line to add a point there, right-click a point to delete it (two stay).
+    void editLinePoints(const View& v) {
+        Surface* s = proj_.selected();
+        if (!s || s->shape != Shape::Line || !ImGui::IsItemHovered()) return;
+        ImGuiIO& io = ImGui::GetIO();
+        auto screenDist = [&](Vec2 a) { const ImVec2 p = v.toScreen(a); return std::hypot(p.x - io.MousePos.x, p.y - io.MousePos.y); };
+        auto& pts = s->linePts;
+        if (ImGui::IsMouseClicked(1) && pts.size() > 2) {
+            int best = -1; float bd = 10.0f;
+            for (int i = 0; i < (int)pts.size(); i++) { const float d = screenDist(pts[i]); if (d < bd) { bd = d; best = i; } }
+            if (best >= 0) { pts.erase(pts.begin() + best); if (pts.size() < 3) s->lineClosed = false; syncLineQuad(*s, proj_.stageAspect()); }
+        }
+        if (ImGui::IsMouseDoubleClicked(0) && (int)pts.size() < kMaxLinePoints) {
+            const int n = (int)pts.size(), segs = s->lineClosed ? n : n - 1;
+            int best = -1; float bd = 12.0f; Vec2 at{0, 0};
+            for (int i = 0; i < segs; i++) {
+                const ImVec2 a = v.toScreen(pts[i]), b = v.toScreen(pts[(i + 1) % n]);
+                const float ex = b.x - a.x, ey = b.y - a.y, len2 = std::max(1e-6f, ex * ex + ey * ey);
+                const float t = std::max(0.0f, std::min(1.0f, ((io.MousePos.x - a.x) * ex + (io.MousePos.y - a.y) * ey) / len2));
+                const float d = std::hypot(a.x + ex * t - io.MousePos.x, a.y + ey * t - io.MousePos.y);
+                if (d < bd) { bd = d; best = i; at = v.toNorm(ImVec2(a.x + ex * t, a.y + ey * t)); }
+            }
+            if (best >= 0) {
+                pts.insert(pts.begin() + best + 1, at);
+                syncLineQuad(*s, proj_.stageAspect());
+                drag_.handle = kHandleLinePt + best + 1; drag_.panel = PanelStage; drag_.surfaceId = s->id; drag_.prev = at;
+            }
+        }
     }
 
     // Freeform editing on the stage: double-click an edge to add a point there, right-click a point to delete it.
@@ -326,8 +371,7 @@ private:
                 if (isStage && (handle = maskHandleAt(*s, v)) >= 0) {
                     // a handle of the selected mask
                 } else if (isStage && s->shape == Shape::Line) {
-                    if (screenDist(s->lineA) < best) { best = screenDist(s->lineA); handle = kHandleLineA; }
-                    if (screenDist(s->lineB) < best) { best = screenDist(s->lineB); handle = kHandleLineB; }
+                    for (int i = 0; i < (int)s->linePts.size(); i++) if (screenDist(s->linePts[i]) < best) { best = screenDist(s->linePts[i]); handle = kHandleLinePt + i; }
                 } else {
                     std::vector<Vec2> pts;
                     if (isStage && s->shape == Shape::Freeform && polyToStage(*s, pts)) {   // points before corners: they are what you edit most
@@ -336,14 +380,17 @@ private:
                     }
                     if (handle < 0) for (int i = 0; i < 4; i++) if (screenDist(q[i]) < best) { best = screenDist(q[i]); handle = i; }
                 }
-                if (handle < 0 && pointInPolygon(outlineInQuad(*s, q), mouse)) handle = kHandleMove;
-                if (handle < 0 && isStage) { Vec2 eo[4]; effectiveOut(*s, proj_.stageAspect(), eo); if (pointInPolygon(outlineInQuad(*s, eo), mouse)) handle = kHandleMove; }
+                if (isStage && s->shape == Shape::Line) { if (handle < 0 && (lineHit(*s, mouse, v, false) || lineHit(*s, mouse, v, true))) handle = kHandleMove; }   // on the line
+                else {
+                    if (handle < 0 && pointInPolygon(outlineInQuad(*s, q), mouse)) handle = kHandleMove;
+                    if (handle < 0 && isStage) { Vec2 eo[4]; effectiveOut(*s, proj_.stageAspect(), eo); if (pointInPolygon(outlineInQuad(*s, eo), mouse)) handle = kHandleMove; }
+                }
                 if (handle >= 0) surfaceId = s->id;
             }
             if (handle < 0 && isStage) {          // clicked empty space or another surface: select the top one under the mouse
                 for (const Surface& o : proj_.surfaces) {
                     Vec2 eo[4]; effectiveOut(o, proj_.stageAspect(), eo);      // click what you can SEE
-                    if (proj_.isShown(o) && pointInPolygon(outlineInQuad(o, eo), mouse)) {
+                    if (proj_.isShown(o) && (o.shape == Shape::Line ? lineHit(o, mouse, v, true) : pointInPolygon(outlineInQuad(o, eo), mouse))) {
                         proj_.selectedSurfaceId = o.id;
                         handle = kHandleMove; surfaceId = o.id;
                         break;
@@ -353,17 +400,27 @@ private:
             if (handle < 0 && isStage) { proj_.selectedSurfaceId = 0; selectedFolderId_ = 0; }          // clicked off every surface
             if (handle >= 0) { drag_.handle = handle; drag_.panel = panel; drag_.surfaceId = surfaceId; drag_.prev = mouse; }
         }
-        if (isStage && !editMaskPoints(v)) editFreeformPoints(v);
+        if (isStage && !editMaskPoints(v)) { editFreeformPoints(v); editLinePoints(v); }
 
         if (drag_.handle >= 0 && drag_.panel == panel) {
             Surface* s = proj_.find(drag_.surfaceId);
             if (!s || !ImGui::IsMouseDown(0)) { drag_.handle = -1; return; }
             Vec2* q = isStage ? s->out : s->in;
-            if (drag_.handle == kHandleLineA || drag_.handle == kHandleLineB) {
-                Vec2& end = drag_.handle == kHandleLineA ? s->lineA : s->lineB;
-                const Vec2 other = drag_.handle == kHandleLineA ? s->lineB : s->lineA;
-                if (io.KeyShift) end = scaleAbout(end, other, scaleFactor(other, end, mouse, v.size.x / v.size.y));       // Shift: the line keeps its angle
-                else if (screenDist(other) > 4.0f) end = mouse;                  // the two ends can't meet (a line needs a direction)
+            if (drag_.handle >= kHandleLinePt && drag_.handle < kHandleLinePt + kMaxLinePoints) {
+                const int i = drag_.handle - kHandleLinePt, n = (int)s->linePts.size();
+                if (i < n) {
+                    Vec2& pt = s->linePts[i];
+                    if (io.KeyShift) {                                       // Shift: the whole line grows or shrinks about its point furthest away (a straight one keeps its angle)
+                        Vec2 anchor = pt;
+                        auto dist = [&](Vec2 a) { return std::hypot((a.x - pt.x) * v.size.x, (a.y - pt.y) * v.size.y); };
+                        for (Vec2 a : s->linePts) if (dist(a) > dist(anchor)) anchor = a;
+                        const float k = scaleFactor(anchor, pt, mouse, v.size.x / v.size.y);
+                        for (Vec2& a : s->linePts) a = scaleAbout(a, anchor, k);
+                    } else {
+                        const Vec2 prev = s->linePts[(i + n - 1) % n], next = s->linePts[(i + 1) % n];
+                        if (n > 2 || screenDist(i == 0 ? next : prev) > 4.0f) pt = mouse;         // the two ends of a straight line can't meet (it needs a direction)
+                    }
+                }
                 syncLineQuad(*s, proj_.stageAspect());
             } else if (drag_.handle >= kHandleMaskCorner) {
                 dragMask(*s, mouse);
@@ -390,7 +447,7 @@ private:
             } else {
                 float dx = mouse.x - drag_.prev.x, dy = mouse.y - drag_.prev.y;
                 for (int i = 0; i < 4; i++) { q[i].x += dx; q[i].y += dy; }
-                if (isStage && s->shape == Shape::Line) { s->lineA.x += dx; s->lineA.y += dy; s->lineB.x += dx; s->lineB.y += dy; syncLineQuad(*s, proj_.stageAspect()); }
+                if (isStage && s->shape == Shape::Line) { for (Vec2& pt : s->linePts) { pt.x += dx; pt.y += dy; } syncLineQuad(*s, proj_.stageAspect()); }
             }
             drag_.prev = mouse;
         }
@@ -977,7 +1034,15 @@ private:
         }
         if (s.shape == Shape::Line) {
             paramSlider(s, "lineWidth");
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]); ImGui::TextWrapped("Drag the line's two ends on the stage"); ImGui::PopStyleColor();
+            ImGui::BeginDisabled(s.linePts.size() < 3);
+            bool closed = s.lineClosed;
+            if (ImGui::Checkbox("Outline (closed)", &closed)) { s.lineClosed = closed; syncLineQuad(s, proj_.stageAspect()); }
+            recordRect("check:lineClosed");
+            ImGui::EndDisabled();
+            ImGui::SameLine(); ImGui::TextDisabled("%d points", (int)s.linePts.size());
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyle().Colors[ImGuiCol_TextDisabled]);
+            ImGui::TextWrapped("Drag its points on the stage. Double-click the line to add a point, right-click a point to delete it. The picture runs along the line, from its first point to its last.");
+            ImGui::PopStyleColor();
         }
         if (s.shape == Shape::Freeform) {
             ImGui::TextDisabled("%d points", (int)s.poly.size());

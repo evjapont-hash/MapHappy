@@ -20,7 +20,7 @@ export function addSurface(show, shape, mediaId = 1, folder = 0) {
   s.media = mediaId; s.folder = folder;
   const shift = 0.04 * (show.surfaces.length % 5) - 0.08;
   for (const q of s.out) { q.x += shift; q.y += shift; }
-  s.lineA.x += shift; s.lineA.y += shift; s.lineB.x += shift; s.lineB.y += shift;
+  for (const q of s.linePts) { q.x += shift; q.y += shift; }
   resetInput(show, s);
   show.surfaces.unshift(s);
   return s;
@@ -39,7 +39,7 @@ export function pasteSurface(show, data, offset = 0.03) {
   for (let n = 2; show.surfaces.some(s => s !== c && s.name === name); n++) name = `${base} ${n}`;
   Object.assign(c, JSON.parse(JSON.stringify({ ...data, meshUrl: null })), { id, media, folder, name, meshUrl: data.meshUrl });
   for (const q of c.out) { q.x += offset; q.y += offset; }
-  if (c.shape === 'line') for (const q of [c.lineA, c.lineB]) { q.x += offset; q.y += offset; }
+  if (c.shape === 'line') for (const q of c.linePts) { q.x += offset; q.y += offset; }
   return c;
 }
 
@@ -77,11 +77,11 @@ function mediaAspectOf(show, id) {
 export function setShape(show, s, shape) {
   if (s.shape === shape || !SHAPES.includes(shape)) return;
   if (shape === 'line') {
-    s.lineA = { x: (s.out[0].x + s.out[3].x) / 2, y: (s.out[0].y + s.out[3].y) / 2 };
-    s.lineB = { x: (s.out[1].x + s.out[2].x) / 2, y: (s.out[1].y + s.out[2].y) / 2 };
+    s.linePts = [{ x: (s.out[0].x + s.out[3].x) / 2, y: (s.out[0].y + s.out[3].y) / 2 }, { x: (s.out[1].x + s.out[2].x) / 2, y: (s.out[1].y + s.out[2].y) / 2 }];
+    s.lineClosed = false;
   }
   if (s.shape === 'line') {
-    const c = { x: (s.lineA.x + s.lineB.x) / 2, y: (s.lineA.y + s.lineB.y) / 2 }, h = 0.25, w = 0.25 * show.outH / show.outW;
+    const xs = s.linePts.map(q => q.x), ys = s.linePts.map(q => q.y), c = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }, h = 0.25, w = 0.25 * show.outH / show.outW;
     s.out = [{ x: c.x - w, y: c.y - h }, { x: c.x + w, y: c.y - h }, { x: c.x + w, y: c.y + h }, { x: c.x - w, y: c.y + h }];
   }
   s.shape = shape;

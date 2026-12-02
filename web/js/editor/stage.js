@@ -4,7 +4,7 @@
 // In "input" mode it shows the selected surface's picture instead, and the handles choose the part it shows.
 import { compileProgram } from '../gl.js';
 import { kFullscreenVS } from '../shaders.gen.js';
-import { squareToQuad, invert3, mapPoint, quadCenter, effectiveOut, effectiveIn } from '../math.js';
+import { squareToQuad, invert3, mapPoint, quadCenter, effectiveOut, effectiveIn, lineQuad, linePath, lineDistance } from '../math.js';
 import { isShown } from '../show.js';
 import { isConvex, scaleFactor, scaleQuad } from '../editor-ops.js';
 import { targetsFor, snapPoint, snapMove } from './snap.js';
@@ -156,16 +156,20 @@ export class StageView {
 
   drawOutput(r) {
     const ed = this.ed, show = ed.show, aspect = show.outW / show.outH, sel = ed.selected();
+    const drawLine = (s, color, width) => { const lp = linePath(s, aspect); if (lp) this.poly(r, lp.points, color, width, s.lineClosed && lp.points.length > 2); };
     for (const s of show.surfaces) {
       if (!isShown(show, s) || s === sel) continue;
-      this.poly(r, mapAll(effectiveOut(s, aspect), outlineUnit(s)), ed.multi.has(s.id) ? ACCENT : DIM, ed.multi.has(s.id) ? 1.5 : 1);    // also selected (in the list)
+      const also = ed.multi.has(s.id);                            // also selected (in the list)
+      if (s.shape === 'line') drawLine(s, also ? ACCENT : DIM, also ? 1.5 : 1);
+      else this.poly(r, mapAll(effectiveOut(s, aspect), outlineUnit(s)), also ? ACCENT : DIM, also ? 1.5 : 1);
     }
     if (!sel) return;
-    if (sel.shape === 'line') {
-      this.poly(r, effectiveOut(sel, aspect), ACCENT, 1.5);
-      this.poly(r, [sel.lineA, sel.lineB], 'rgba(255,255,255,0.4)', 1, false);
-      this.handle(r, sel.lineA); this.handle(r, sel.lineB);
-      this.cross(r, { x: (sel.lineA.x + sel.lineB.x) / 2, y: (sel.lineA.y + sel.lineB.y) / 2 });
+    if (sel.shape === 'line') {                                     // a line: its middle as drawn, its points, a move handle
+      drawLine(sel, ACCENT, 1.5);
+      this.poly(r, sel.linePts, 'rgba(255,255,255,0.4)', 1, sel.lineClosed && sel.linePts.length > 2);
+      sel.linePts.forEach(q => this.handle(r, q, 'small'));
+      const lq = lineQuad(sel, aspect);
+      if (lq) this.cross(r, quadCenter(lq));
       return;
     }
     const eo = effectiveOut(sel, aspect);
@@ -211,8 +215,9 @@ export class StageView {
     }
     if (s) {
       if (s.shape === 'line') {
-        if (this.screenDist(s.lineA, e) < 12) return { kind: 'lineA' };
-        if (this.screenDist(s.lineB, e) < 12) return { kind: 'lineB' };
+        const i = s.linePts.findIndex(q => this.screenDist(q, e) < 12);
+        if (i >= 0) return { kind: 'linePt', i };
+        if (this.onLine(s, p)) return { kind: 'move' };
       } else {
         if (s.shape === 'freeform') {
           const pts = mapAll(s.out, s.poly), i = pts.findIndex(q => this.screenDist(q, e) < 9);
@@ -222,10 +227,10 @@ export class StageView {
         if (i >= 0) return { kind: 'corner', i };
       }
       const base = s.shape === 'line' ? effectiveOut(s, aspect) : s.out;
-      if (inside(mapAll(base, outlineUnit(s)), p) || inside(mapAll(effectiveOut(s, aspect), outlineUnit(s)), p)) return { kind: 'move' };
+      if (s.shape !== 'line' && (inside(mapAll(base, outlineUnit(s)), p) || inside(mapAll(effectiveOut(s, aspect), outlineUnit(s)), p))) return { kind: 'move' };
     }
     for (const o of ed.show.surfaces)                           // the top surface you can SEE under the mouse
-      if (isShown(ed.show, o) && inside(mapAll(effectiveOut(o, aspect), outlineUnit(o)), p)) return { kind: 'move', select: o.id };
+      if (isShown(ed.show, o) && (o.shape === 'line' ? this.onLine(o, p) : inside(mapAll(effectiveOut(o, aspect), outlineUnit(o)), p))) return { kind: 'move', select: o.id };
     return { kind: 'none' };
   }
 
@@ -253,7 +258,7 @@ export class StageView {
     this.drag = { ...h, last: this.toNorm(this.rect, e) };
     if (h.kind === 'move') {                                        // a move is worked out from where everything started (so snapping can't drift)
       this.drag.start = this.drag.last;
-      this.drag.orig = ed.selectedSurfaces().map(o => ({ o, out: o.out.map(q => ({ ...q })), a: o.lineA && { ...o.lineA }, b: o.lineB && { ...o.lineB } }));
+      this.drag.orig = ed.selectedSurfaces().map(o => ({ o, out: o.out.map(q => ({ ...q })), line: o.linePts.map(q => ({ ...q })) }));
     }
     this.overlay.setPointerCapture(e.pointerId);
   }
@@ -283,7 +288,7 @@ export class StageView {
     if (!s) return;
     this.guides = [];
     const snapping = ed.stageSnap !== false && !e.altKey, px = { w: this.rect.w, h: this.rect.h };
-    if (snapping && ['corner', 'lineA', 'lineB', 'point', 'inCorner'].includes(d.kind)) {      // a point being dragged: onto corners and edges nearby
+    if (snapping && ['corner', 'linePt', 'point', 'inCorner'].includes(d.kind)) {      // a point being dragged: onto corners and edges nearby
       const r = snapPoint(p, d.kind === 'inCorner' ? targetsFor([]) : this.snapTargets([s.id]), px);
       p = r.p; if (r.guide) this.guides.push(r.guide);
     }
@@ -296,7 +301,7 @@ export class StageView {
       } else q[d.i] = { x: p.x, y: p.y };
       if (!isConvex(q)) q[d.i] = old;                            // a twisted quad has no valid projection
     } else if (d.kind === 'move') {                              // every selected surface moves together
-      const place = (mx, my) => { for (const m of d.orig) { m.o.out = m.out.map(q => ({ x: q.x + mx, y: q.y + my })); if (m.o.shape === 'line') { m.o.lineA = { x: m.a.x + mx, y: m.a.y + my }; m.o.lineB = { x: m.b.x + mx, y: m.b.y + my }; } } };
+      const place = (mx, my) => { for (const m of d.orig) { m.o.out = m.out.map(q => ({ x: q.x + mx, y: q.y + my })); if (m.o.shape === 'line') m.o.linePts = m.line.map(q => ({ x: q.x + mx, y: q.y + my })); } };
       let mx = p.x - d.start.x, my = p.y - d.start.y;
       place(mx, my);
       if (snapping) {                                            // line their corners and middles up with what is around them
@@ -307,12 +312,16 @@ export class StageView {
       }
     } else if (d.kind === 'inMove') {
       for (const q of s.in) { q.x += dx; q.y += dy; }
-    } else if (d.kind === 'lineA' || d.kind === 'lineB') {
-      const other = d.kind === 'lineA' ? s.lineB : s.lineA;
-      if (e.shiftKey) {                                          // Shift: the line keeps its angle
-        const k = scaleFactor(other, s[d.kind], p, this.rect.w / this.rect.h);
-        s[d.kind] = { x: other.x + (s[d.kind].x - other.x) * k, y: other.y + (s[d.kind].y - other.y) * k };
-      } else if (Math.hypot(p.x - other.x, p.y - other.y) > 0.003) s[d.kind] = { x: p.x, y: p.y };
+    } else if (d.kind === 'linePt') {
+      const pts = s.linePts, n = pts.length, from = pts[d.i];
+      if (e.shiftKey) {                                          // Shift: the whole line grows or shrinks about its point furthest away (a straight one keeps its angle)
+        const far = q => Math.hypot((q.x - from.x) * this.rect.w, (q.y - from.y) * this.rect.h), anchor = { ...pts.reduce((a, b) => (far(b) > far(a) ? b : a)) };
+        const k = scaleFactor(anchor, from, p, this.rect.w / this.rect.h);
+        s.linePts = pts.map(q => ({ x: anchor.x + (q.x - anchor.x) * k, y: anchor.y + (q.y - anchor.y) * k }));
+      } else {
+        const other = pts[d.i === 0 ? 1 : d.i - 1];
+        if (n > 2 || Math.hypot(p.x - other.x, p.y - other.y) > 0.003) pts[d.i] = { x: p.x, y: p.y };       // the two ends of a straight line can't meet
+      }
     } else if (d.kind.startsWith('mask')) {
       const mk = this.mask(s), u = this.unit(s, p), u0 = this.unit(s, d.last);
       if (!mk || !u || !u0) return;
@@ -354,7 +363,7 @@ export class StageView {
 
   // A surface's outline on the stage, for snapping: its points, the corners to snap to, its middle.
   outlineOf(o, aspect) {
-    if (o.shape === 'line') { const pts = [o.lineA, o.lineB]; return { points: pts, corners: pts, center: { x: (o.lineA.x + o.lineB.x) / 2, y: (o.lineA.y + o.lineB.y) / 2 }, closed: false }; }
+    if (o.shape === 'line') { const lp = linePath(o, aspect), pts = lp ? lp.points : o.linePts, lq = lineQuad(o, aspect); return { points: pts, corners: pts, center: lq ? quadCenter(lq) : pts[0], closed: !!o.lineClosed && pts.length > 2 }; }
     const eo = effectiveOut(o, aspect), pts = mapAll(eo, outlineUnit(o)), center = quadCenter(eo);
     const corners = o.shape === 'circle' ? mapAll(eo, [{ x: 0.5, y: 0 }, { x: 1, y: 0.5 }, { x: 0.5, y: 1 }, { x: 0, y: 0.5 }]) : pts;
     return { points: pts, corners, center };
@@ -374,8 +383,31 @@ export class StageView {
   dbl(e) {
     const s = this.ed.selected(), mk = s && this.mask(s);
     if (mk && mk.shape === 2 && !this.pic.surface) { this.addPointOnEdge(e, s, mk.points, 16); return; }
+    if (s?.shape === 'line' && !this.pic.surface) { this.addLinePoint(e, s); return; }
     if (!s || s.shape !== 'freeform' || this.pic.surface) return;
     this.addPointOnEdge(e, s, s.poly, 64);
+  }
+
+  // Is a stage point on a line (within a few pixels of it, where it is mapped or where its transform draws it)?
+  onLine(s, p) {
+    const aspect = this.ed.show.outW / this.ed.show.outH, lp = linePath(s, aspect), hw = Math.max(0.0005, s.p.lineWidth) * 0.5, reach = 6 / Math.max(1, this.rect.h), closed = s.lineClosed && s.linePts.length > 2;
+    return lineDistance(s.linePts, closed, p, aspect) <= hw + reach || (!!lp && lineDistance(lp.points, closed, p, aspect) <= lp.halfWidth + reach);
+  }
+  // A line: double-click on it to add a point there.
+  addLinePoint(e, s) {
+    const pts = s.linePts;
+    if (pts.length >= 64) return;
+    const b = this.overlay.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, segs = s.lineClosed ? pts.length : pts.length - 1;
+    let best = -1, bd = 12, at = null;
+    for (let i = 0; i < segs; i++) {
+      const A = this.toScreen(this.rect, pts[i]), B = this.toScreen(this.rect, pts[(i + 1) % pts.length]);
+      const ex = B.x - A.x, ey = B.y - A.y, t = Math.max(0, Math.min(1, ((mx - A.x) * ex + (my - A.y) * ey) / Math.max(1e-6, ex * ex + ey * ey)));
+      const dd = Math.hypot(A.x + ex * t - mx, A.y + ey * t - my);
+      if (dd < bd) { bd = dd; best = i; at = { x: (A.x + ex * t - this.rect.x) / this.rect.w, y: (A.y + ey * t - this.rect.y) / this.rect.h }; }
+    }
+    if (best < 0) return;
+    pts.splice(best + 1, 0, at);
+    this.ed.commit(); this.ed.panels.render();
   }
 
   // Adds a point to an outline (in the surface's unit square) where the mouse is on one of its edges.
@@ -402,6 +434,11 @@ export class StageView {
     if (mk && mk.shape === 2 && !this.pic.surface) {
       const i = mapAll(s.out, mk.points).findIndex(q => this.screenDist(q, e) < 10);
       if (i >= 0 && mk.points.length > 3) { mk.points.splice(i, 1); this.ed.commit(); }
+      return;
+    }
+    if (s?.shape === 'line' && !this.pic.surface) {                  // a line keeps at least two points
+      const i = s.linePts.findIndex(q => this.screenDist(q, e) < 10);
+      if (i >= 0 && s.linePts.length > 2) { s.linePts.splice(i, 1); if (s.linePts.length < 3) s.lineClosed = false; this.ed.commit(); this.ed.panels.render(); }
       return;
     }
     if (!s || s.shape !== 'freeform' || this.pic.surface || s.poly.length <= 3) return;

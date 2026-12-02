@@ -35,7 +35,7 @@ test('surface transforms match the desktop app', () => {
   s.p.posX = 0.1; let e = effectiveOut(s, 16 / 9); near(e[0].x, 0.46, 1e-6);
   s.p.posX = 0; s.p.scale = 2; e = effectiveOut(s, 16 / 9); near(e[0].x, 0.5 + (0.36 - 0.5) * 2, 1e-6); near(quadCenter(e).y, 0.5, 1e-6);
   s.p.scale = 1; s.p.contentScale = 2; const i = effectiveIn(s, 1); near(i[0].x, 0.25, 1e-6); near(i[2].x, 0.75, 1e-6);
-  const l = { shape: 'line', p: { ...defaultParams(), lineWidth: 0.1 }, lineA: { x: 0.2, y: 0.5 }, lineB: { x: 0.8, y: 0.5 }, out: s.out };
+  const l = { shape: 'line', p: { ...defaultParams(), lineWidth: 0.1 }, linePts: [{ x: 0.2, y: 0.5 }, { x: 0.8, y: 0.5 }], out: s.out };
   const lq = lineQuad(l, 16 / 9); near(lq[0].y, 0.45); near(lq[3].y, 0.55); near(effectiveOut(l, 16 / 9)[1].x, 0.8);
 });
 

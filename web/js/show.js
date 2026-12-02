@@ -24,7 +24,7 @@ export const hexagon = () => [...Array(6)].map((_, i) => { const a = 2 * Math.PI
 // A new surface with every default, as the desktop app makes it.
 export function newSurface(id, shape, name) {
   return { id, name, shape, media: 1, folder: 0, flipH: false, flipV: false, blend: 0, p: defaultParams(),
-           in: unitQuad(), out: defaultOut(), lineA: { x: 0.3, y: 0.5 }, lineB: { x: 0.7, y: 0.5 }, poly: hexagon(),
+           in: unitQuad(), out: defaultOut(), linePts: [{ x: 0.3, y: 0.5 }, { x: 0.7, y: 0.5 }], lineClosed: false, poly: hexagon(),
            masks: [], mesh: 'cube', meshPath: '', meshUrl: null };
 }
 
@@ -72,7 +72,10 @@ export function readShow(j, resolve) {
     s.media = o.media | 0 || 1; s.folder = o.folder | 0; s.flipH = !!o.flipH; s.flipV = !!o.flipV;
     s.blend = Math.max(0, BLENDS.indexOf(o.blend));
     s.in = quad(o.in, unitQuad()); s.out = quad(o.out, defaultOut());
-    s.lineA = pt(o.lineA, s.lineA); s.lineB = pt(o.lineB, s.lineB);
+    const lp = Array.isArray(o.linePoints) && o.linePoints.length >= 2 && o.linePoints.length <= 64 ? o.linePoints.map(p => pt(p, null)) : null;
+    if (lp && lp.every(Boolean)) s.linePts = lp;                     // a line with more points (1.0.1); else its two ends
+    else s.linePts = [pt(o.lineA, s.linePts[0]), pt(o.lineB, s.linePts[1])];
+    s.lineClosed = !!o.lineClosed && s.linePts.length > 2;
     if (Array.isArray(o.points) && o.points.length >= 3) s.poly = o.points.map(p => clamp01(pt(p, { x: 0.5, y: 0.5 }))).slice(0, 64);
     for (const key of PARAMS.keys()) if (key in o) { const v = cleanValue(key, o[key]); if (v !== null) s.p[key] = v; }
     for (const m of Array.isArray(o.masks) ? o.masks.slice(0, 6) : []) {
@@ -118,7 +121,11 @@ export function writeShow(show) {
     const o = { id: s.id, name: s.name, shape: s.shape, media: s.media, folder: s.folder, flipH: s.flipH, flipV: s.flipV, blend: BLENDS[s.blend] || 'over' };
     for (const d of PARAMS.values()) o[d.key] = d.isBool ? s.p[d.key] >= 0.5 : s.p[d.key];
     o.in = s.in.map(arr); o.out = s.out.map(arr);
-    if (s.shape === 'line') { o.lineA = arr(s.lineA); o.lineB = arr(s.lineB); }
+    if (s.shape === 'line') {
+      o.lineA = arr(s.linePts[0]); o.lineB = arr(s.linePts[s.linePts.length - 1]);      // (what versions before 1.0.1 read)
+      if (s.linePts.length > 2) o.linePoints = s.linePts.map(arr);
+      if (s.lineClosed) o.lineClosed = true;
+    }
     if (s.shape === 'freeform') o.points = s.poly.map(arr);
     if (s.masks.length) o.masks = s.masks.map(m => {
       const mj = { name: m.name, shape: MASK_SHAPES[m.shape], mode: m.mode ? 'showOnly' : 'hide', enabled: m.enabled, feather: m.feather };

@@ -90,7 +90,7 @@ artwork from any commercial product and is not affiliated with one.
 `web/editor.html` is MapHappy in the browser, at `https://<user>.github.io/MapHappy/editor.html` (linked from
 the published page). Plain JavaScript and WebGL 2, drawing with the same renderer and shaders as the player:
 
-- **Surfaces**: quads, circles, triangles, lines, freeform polygons and 3D objects (built-in or your OBJ), warped
+- **Surfaces**: quads, circles, triangles, lines (zig-zags and outlines too, with the picture running along them), freeform polygons and 3D objects (built-in or your OBJ), warped
   by dragging their corners on the stage; an *Edit input region* view picks which part of the picture they show.
   **Folders** organise them (drag surfaces onto a folder; hiding a folder hides all it holds).
 - **Masks** drawn on the stage: rectangles, ellipses and polygons, dragged by their corners and points.

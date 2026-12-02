@@ -23,19 +23,45 @@ int main() {
     // ---- line
     { p.surfaces.clear();
       Surface& l = p.addSurface(Shape::Line, orange);
-      l.lineA = {0.25f, 0.5f}; l.lineB = {0.75f, 0.5f}; l.lineWidth = 0.1f; p.syncLines(); draw();
+      l.linePts.front() = {0.25f, 0.5f}; l.linePts.back() = {0.75f, 0.5f}; l.lineWidth = 0.1f; p.syncLines(); draw();
       expect("a line is drawn from one end to the other", isOrange(px(110, 200)) && isOrange(px(200, 200)) && isOrange(px(290, 200)));
       expect("...and no further", isBlack(px(90, 200)) && isBlack(px(310, 200)));
       expect("...as wide as its width (10% of the stage = 40 px)", isOrange(px(200, 183)) && isOrange(px(200, 217)) && isBlack(px(200, 176)) && isBlack(px(200, 224)));
       setParam(p, surfaceParamPath(l.id, "lineWidth"), 0.2f); draw();
       expect("Line width is a parameter (so it can be animated)", isOrange(px(200, 165)) && isBlack(px(200, 140)));
       Surface& l2 = p.surfaces[0];
-      l2.lineA = {0.5f, 0.1f}; l2.lineB = {0.5f, 0.9f}; l2.lineWidth = 0.05f; draw();
+      l2.linePts.front() = {0.5f, 0.1f}; l2.linePts.back() = {0.5f, 0.9f}; l2.lineWidth = 0.05f; draw();
       expect("moving its ends redraws it there (vertical now), even before the quad is synced", isOrange(px(200, 50)) && isOrange(px(200, 350)) && isOrange(px(205, 200)) && isBlack(px(240, 200)) && isBlack(px(200, 20)));
-      l2.lineA = {0.2f, 0.2f}; l2.lineB = {0.8f, 0.8f}; draw();
+      l2.linePts.front() = {0.2f, 0.2f}; l2.linePts.back() = {0.8f, 0.8f}; draw();
       expect("a diagonal line", isOrange(px(200, 200)) && isOrange(px(120, 120)) && isBlack(px(280, 120)) && isBlack(px(120, 280)));
       l2.rotation = 90.0f; draw();
       expect("a line takes the transform like any surface (rotated 90: the other diagonal)", isOrange(px(280, 120)) && isBlack(px(120, 120))); }
+
+    // ---- lines with more points: zig-zags and outlines, the picture running along them
+    { p.surfaces.clear();
+      Surface& z = p.addSurface(Shape::Line, orange);
+      z.linePts = {{0.1f, 0.8f}, {0.3f, 0.2f}, {0.5f, 0.8f}, {0.7f, 0.2f}}; z.lineWidth = 0.04f; p.syncLines(); draw();
+      expect("a zig-zag is drawn along all its points", isOrange(px(80, 200)) && isOrange(px(160, 200)) && isOrange(px(240, 200)) && isOrange(px(120, 80)) && isOrange(px(200, 320)));
+      expect("...and not filled in between", isBlack(px(120, 260)) && isBlack(px(200, 140)) && isBlack(px(320, 300)));
+      expect("...with round corners at its bends, and a flat end", isOrange(px(120, 82)) && isOrange(px(120, 78)) && isBlack(px(280, 72)));
+      z.linePts = {{0.2f, 0.2f}, {0.8f, 0.2f}, {0.8f, 0.8f}, {0.2f, 0.8f}}; z.lineClosed = false; draw();
+      expect("open: three sides of a square", isOrange(px(200, 80)) && isOrange(px(320, 200)) && isOrange(px(200, 320)) && isBlack(px(80, 200)));
+      z.lineClosed = true; draw();
+      expect("closed: the fourth side too, an outline", isOrange(px(80, 200)) && isBlack(px(200, 200)));
+      // a picture red in its left half and blue in its right: the line shows red along its first half, blue along its second
+      const int halves = p.media.addGenerator([] { GenSettings s = GenSettings::defaults(GenType::Gradient); s.values["colorA"] = {1, 0, 0, 1}; s.values["colorB"] = {0, 0, 1, 1}; s.setSize(64, 16); return s; }());
+      z.mediaId = halves; z.lineClosed = false; z.linePts = {{0.1f, 0.5f}, {0.5f, 0.5f}, {0.5f, 0.1f}};
+      z.in[0] = {0, 0.4f}; z.in[1] = {1, 0.4f}; z.in[2] = {1, 0.6f}; z.in[3] = {0, 0.6f}; draw();
+      const Px start = px(50, 200), end = px(200, 50);
+      expect("the picture runs along the line, from its first point to its last", start.r > 200 && start.b < 60 && end.b > 200 && end.r < 60);
+      // saving: older versions read lineA / lineB; this one reads all the points
+      p.syncLines();
+      const std::string text = projectToJson(p, "");
+      const json jt = json::parse(text);
+      expect("a line with more points saves them all, and still its two ends for older versions", jt["surfaces"][0]["linePoints"].size() == 3 && jt["surfaces"][0]["lineB"][1] == 0.1f);
+      Project back; LoadReport rb;
+      expect("...and loads back the same", loadProjectFromJson(back, text, "", rb) && back.surfaces[0].linePts.size() == 3 && nearf(back.surfaces[0].linePts[1].x, 0.5f, 1e-6) && !back.surfaces[0].lineClosed && projectToJson(back, "") == text);
+      z.mediaId = orange; z.in[0] = {0, 0}; z.in[1] = {1, 0}; z.in[2] = {1, 1}; z.in[3] = {0, 1}; }
 
     // ---- freeform
     { p.surfaces.clear();
@@ -67,9 +93,10 @@ int main() {
     { p.surfaces.clear(); p.outW = 1920; p.outH = 1080;
       // ids, not references: addSurface inserts at the front, which moves the surfaces already there
       const int lineId = p.addSurface(Shape::Line, orange).id;
-      { Surface& l = *p.find(lineId); l.lineA = {0.1f, 0.2f}; l.lineB = {0.6f, 0.9f}; l.lineWidth = 0.03f; }
+      { Surface& l = *p.find(lineId); l.linePts.front() = {0.1f, 0.2f}; l.linePts.back() = {0.6f, 0.9f}; l.lineWidth = 0.03f; }
       const int freeId = p.addSurface(Shape::Freeform, orange).id;
       p.find(freeId)->poly = {{0, 0}, {1, 0.1f}, {0.7f, 0.9f}, {0.2f, 1.0f}};
+      p.syncLines();
       p.syncLines();
       const std::string text = projectToJson(p, "");
       Project q; LoadReport rep;
@@ -78,7 +105,7 @@ int main() {
       expect("lines and freeform surfaces load back with no warnings", ok && rep.warnings.empty() && q.surfaces.size() == 2);
       expect("...exactly as saved", projectToJson(q, "") == text);
       const Surface* ql = q.find(lineId); const Surface* qf = q.find(freeId);
-      expect("...with the line's ends and width", ql && ql->shape == Shape::Line && nearf(ql->lineB.y, 0.9f, 1e-6) && nearf(ql->lineWidth, 0.03f, 1e-6));
+      expect("...with the line's ends and width", ql && ql->shape == Shape::Line && nearf(ql->linePts.back().y, 0.9f, 1e-6) && nearf(ql->lineWidth, 0.03f, 1e-6));
       expect("...and the freeform points", qf && qf->shape == Shape::Freeform && qf->poly.size() == 4 && nearf(qf->poly[3].x, 0.2f, 1e-6));
       if (!ql || !qf) return finishTest();
       expect("new surfaces are named per shape", ql->name.rfind("Line-", 0) == 0 && qf->name.rfind("Freeform-", 0) == 0);
@@ -89,7 +116,7 @@ int main() {
       json j = json::parse(text);
       for (auto& s : j["surfaces"]) { if (s["shape"] == "line") s["lineB"] = s["lineA"]; if (s["shape"] == "freeform") s["points"] = json::array({json::array({0, 0}), json::array({1, "x"})}); }
       Project r; LoadReport rep2;
-      expect("damaged line ends and freeform points are reset, with warnings", loadProjectFromJson(r, j.dump(), "", rep2) && rep2.warnings.size() == 2 && r.find(freeId)->poly.size() == 6 && nearf(r.find(lineId)->lineB.x, Surface().lineB.x, 1e-6));
+      expect("damaged line ends and freeform points are reset, with warnings", loadProjectFromJson(r, j.dump(), "", rep2) && rep2.warnings.size() == 2 && r.find(freeId)->poly.size() == 6 && nearf(r.find(lineId)->linePts.back().x, Surface().linePts.back().x, 1e-6));
       j["counters"]["shape"] = json::array({4, 5, 6});
       Project old; LoadReport rep3;
       expect("files from before lines and freeforms existed (3 shape counters) still load", loadProjectFromJson(old, j.dump(), "", rep3) && old.counters().shape[2] >= 6); }

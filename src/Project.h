@@ -148,11 +148,12 @@ struct Project {
     void setShape(Surface& s, Shape shape) {
         if (s.shape == shape) return;
         if (shape == Shape::Line) {                            // along the quad's middle, from its left edge to its right edge
-            s.lineA = Vec2{(s.out[0].x + s.out[3].x) * 0.5f, (s.out[0].y + s.out[3].y) * 0.5f};
-            s.lineB = Vec2{(s.out[1].x + s.out[2].x) * 0.5f, (s.out[1].y + s.out[2].y) * 0.5f};
+            s.linePts = {Vec2{(s.out[0].x + s.out[3].x) * 0.5f, (s.out[0].y + s.out[3].y) * 0.5f}, Vec2{(s.out[1].x + s.out[2].x) * 0.5f, (s.out[1].y + s.out[2].y) * 0.5f}};
+            s.lineClosed = false;
         }
         if (s.shape == Shape::Line) {                          // back to a box around where the line was
-            Vec2 c{(s.lineA.x + s.lineB.x) * 0.5f, (s.lineA.y + s.lineB.y) * 0.5f};
+            Vec2 lq[4], c{0.5f, 0.5f};
+            if (lineQuad(s, stageAspect(), lq)) c = quadCenter(lq);
             const float h = 0.25f, w = 0.25f / stageAspect();
             s.out[0] = {c.x - w, c.y - h}; s.out[1] = {c.x + w, c.y - h}; s.out[2] = {c.x + w, c.y + h}; s.out[3] = {c.x - w, c.y + h};
         }
@@ -179,7 +180,7 @@ struct Project {
         // Stagger new surfaces so they don't land exactly on top of each other.
         float shift = 0.04f * (float)(surfaces.size() % 5) - 0.08f;
         for (int i = 0; i < 4; i++) { s.out[i].x += shift; s.out[i].y += shift; }
-        s.lineA.x += shift; s.lineA.y += shift; s.lineB.x += shift; s.lineB.y += shift;
+        for (Vec2& p : s.linePts) { p.x += shift; p.y += shift; }
         syncLineQuad(s, stageAspect());
         surfaces.insert(surfaces.begin(), s);
         selectedSurfaceId = s.id;
@@ -201,7 +202,7 @@ struct Project {
         c.name = base;
         for (int n = 2; taken(c.name); n++) c.name = base + " " + std::to_string(n);
         for (Vec2& q : c.out) { q.x += offset; q.y += offset; }
-        c.lineA.x += offset; c.lineA.y += offset; c.lineB.x += offset; c.lineB.y += offset;
+        for (Vec2& p : c.linePts) { p.x += offset; p.y += offset; }
         syncLineQuad(c, stageAspect());
         return c;
     }

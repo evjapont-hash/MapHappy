@@ -29,7 +29,7 @@ test('changing shape keeps the surface where it was', () => {
   const show = emptyShow(), s = ops.addSurface(show, 'quad');
   s.out = [{ x: 0.2, y: 0.4 }, { x: 0.8, y: 0.4 }, { x: 0.8, y: 0.6 }, { x: 0.2, y: 0.6 }];
   ops.setShape(show, s, 'line');
-  near(s.lineA.x, 0.2); near(s.lineB.x, 0.8); near(s.lineA.y, 0.5);
+  near(s.linePts[0].x, 0.2); near(s.linePts[1].x, 0.8); near(s.linePts[0].y, 0.5);
   ops.setShape(show, s, 'quad');
   near((s.out[0].x + s.out[1].x) / 2, 0.5); assert.ok(ops.isConvex(s.out));
   assert.ok(!ops.isConvex([{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 1, y: 0 }, { x: 0, y: 1 }]));      // a bow-tie
@@ -292,4 +292,22 @@ test('timeline workspaces: built-in kinds of row, your own named ones, saved wit
   assert.deepEqual(again.workspaces, [{ id: w.id, name: 'Chorus', tracks: [tr('posX').path] }]);
   ops.removeWorkspace(show, w.id);
   assert.equal(writeShow(show).workspaces, undefined);                        // (none: nothing in the file)
+});
+
+test('lines with more points: saved, read back, readable by older versions, transformed', async () => {
+  const { linePath, lineDistance, lineQuad } = await import('../js/math.js');
+  const show = emptyShow(), s = ops.addSurface(show, 'line');
+  s.linePts = [{ x: 0.1, y: 0.5 }, { x: 0.5, y: 0.5 }, { x: 0.5, y: 0.1 }]; s.lineClosed = true;
+  const j = writeShow(show), o = j.surfaces[0];
+  assert.equal(o.linePoints.length, 3); assert.deepEqual(o.lineA, [0.1, 0.5]); assert.deepEqual(o.lineB, [0.5, 0.1]); assert.equal(o.lineClosed, true);
+  const back = readShow(JSON.parse(JSON.stringify(j))).surfaces[0];
+  assert.deepEqual(back.linePts, s.linePts); assert.equal(back.lineClosed, true);
+  const old = readShow({ format: 'maphappy', version: 1, surfaces: [{ id: 1, shape: 'line', lineA: [0.2, 0.3], lineB: [0.6, 0.3] }] }).surfaces[0];
+  assert.deepEqual(old.linePts, [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.3 }]); assert.equal(old.lineClosed, false);     // a file from 1.0.0
+  near(lineDistance(s.linePts, false, { x: 0.3, y: 0.52 }, 1), 0.02);
+  near(lineDistance(s.linePts, true, { x: 0.3, y: 0.3 }, 1), Math.hypot(0.3 - 0.3, 0.3 - 0.3) + lineDistance([{ x: 0.5, y: 0.1 }, { x: 0.1, y: 0.5 }], false, { x: 0.3, y: 0.3 }, 1));
+  s.p.posX = 0.1; s.p.scale = 2;
+  const lp = linePath(s, 1), c = { x: (Math.min(0.1, 0.5) + 0.5) / 2, y: (0.1 + 0.5) / 2 };
+  near(lp.points[0].x, c.x + (0.1 - c.x) * 2 + 0.1); near(lp.halfWidth, s.p.lineWidth);     // moved and scaled, width too
+  assert.equal(lineQuad({ linePts: [{ x: 0.2, y: 0.2 }, { x: 0.2, y: 0.2 }], p: { lineWidth: 0.02 } }, 1), null);   // both ends together: nothing to draw
 });

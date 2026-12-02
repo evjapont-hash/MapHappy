@@ -66,6 +66,13 @@ async function run() {
     const s = show.surfaces[0];
     s.shape = 'freeform'; s.poly = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0.5, y: 0.5 }, { x: 0, y: 1 }]; draw(show);
     expect('a freeform outline fills its arms but not its notch', isColor(px(stage, 140, 200), 255, 128, 0) && isColor(px(stage, 200, 280), 0, 0, 0));
+    s.shape = 'line'; s.p.lineWidth = 0.04; s.linePts = [{ x: 0.1, y: 0.8 }, { x: 0.3, y: 0.2 }, { x: 0.5, y: 0.8 }, { x: 0.7, y: 0.2 }]; s.lineClosed = false; draw(show);
+    expect('a line with more points is drawn along them all (a zig-zag), not filled in', isColor(px(stage, 80, 200), 255, 128, 0) && isColor(px(stage, 160, 200), 255, 128, 0) && isColor(px(stage, 120, 260), 0, 0, 0) && isColor(px(stage, 200, 140), 0, 0, 0));
+    s.linePts = [{ x: 0.2, y: 0.2 }, { x: 0.8, y: 0.2 }, { x: 0.8, y: 0.8 }, { x: 0.2, y: 0.8 }]; draw(show);
+    const openLeft = px(stage, 80, 200);
+    s.lineClosed = true; draw(show);
+    expect('an outline (closed line) joins its last point to its first', isColor(openLeft, 0, 0, 0) && isColor(px(stage, 80, 200), 255, 128, 0) && isColor(px(stage, 200, 200), 0, 0, 0));
+    s.lineClosed = false; s.p.lineWidth = 0.02;
     s.shape = 'quad'; s.masks = [{ shape: 0, mode: 0, enabled: true, feather: 0, min: { x: 0.25, y: 0.25 }, max: { x: 0.75, y: 0.75 }, points: [] }]; draw(show);
     expect('a mask cuts a hole', isColor(px(stage, 200, 200), 0, 0, 0) && isColor(px(stage, 110, 200), 255, 128, 0));
     s.masks[0].mode = 1; draw(show);

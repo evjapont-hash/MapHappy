@@ -2,12 +2,12 @@
 //   1. every visible 3D object is rendered with depth into its own texture, lit by its light model's program;
 //   2. surfaces are drawn back to front: each stage pixel is mapped back through the warp into the media.
 import { compileProgram, makeTarget, destroyTarget, colMajor3 } from './gl.js';
-import { squareToQuad, invert3, effectiveOut, effectiveIn, objectModel, objectViewProjection, objectCameraDistance, mul4, spinAngle } from './math.js';
+import { squareToQuad, invert3, effectiveOut, effectiveIn, linePath, objectModel, objectViewProjection, objectCameraDistance, mul4, spinAngle } from './math.js';
 import { builtinMesh, parseObj } from './mesh.js';
 import { isShown } from './show.js';
 import * as S from './shaders.gen.js';
 
-const SHAPE_CODE = { quad: 0, circle: 1, triangle: 2, line: 0, freeform: 4, object3d: 0 };
+const SHAPE_CODE = { quad: 0, circle: 1, triangle: 2, line: 5, freeform: 4, object3d: 0 };
 export const LIGHT_MODELS = ['Unlit', 'Phong', 'Blinn-Phong', 'Toon'];
 const SHADE_BODIES = [S.kShadeUnlitFS, S.kShadePhongFS, S.kShadeBlinnPhongFS, S.kShadeToonFS];
 
@@ -87,6 +87,13 @@ export class Renderer {
       gl.uniformMatrix3fv(p.u('uIn'), false, colMajor3(inH));
       gl.uniform1i(p.u('uShape'), SHAPE_CODE[s.shape]);
       if (s.shape === 'freeform') { gl.uniform2fv(p.u('uPoly'), new Float32Array(s.poly.flatMap(v => [v.x, v.y]))); gl.uniform1i(p.u('uPolyN'), s.poly.length); }
+      if (s.shape === 'line') {                                     // a line: its points as drawn; the picture runs along it
+        const lp = linePath(s, aspect);
+        if (!lp) continue;
+        const pts = lp.points.slice(0, 64);
+        gl.uniform2fv(p.u('uPath'), new Float32Array(pts.flatMap(v => [v.x, v.y]))); gl.uniform1i(p.u('uPathN'), pts.length);
+        gl.uniform1i(p.u('uPathClosed'), s.lineClosed && pts.length > 2 ? 1 : 0); gl.uniform1f(p.u('uPathHW'), lp.halfWidth);
+      }
       const q = s.p;
       gl.uniform1f(p.u('uOpacity'), q.opacity);
       gl.uniform2f(p.u('uFlip'), s.flipH ? 1 : 0, s.flipV ? 1 : 0);

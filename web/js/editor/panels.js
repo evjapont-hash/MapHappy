@@ -174,7 +174,12 @@ export class Panels {
     if (show.folders.size) b.append(row('Folder', select(this.folderOptions(), s.folder, v => { ops.moveSurfaceToFolder(show, s.id, Number(v)); ed.commit(); this.render(); })));
     b.append(row('Picture', select(show.mediaList.map(m => [m.id, m.name || `Media ${m.id}`]), s.media, v => { s.media = Number(v); ed.commit(); }),
       el('button', { text: 'Fit', title: 'Show the whole picture again (resets the input region)', on: { click: () => { ops.resetInput(show, s); ed.commit(); } } })));
-    if (s.shape === 'line') this.params(s, 'Line', b);
+    if (s.shape === 'line') {
+      this.params(s, 'Line', b);
+      b.append(row('Outline', el('label', { class: 'inline', title: s.linePts.length < 3 ? 'Add a point first (double-click the line on the stage)' : 'Join the last point to the first' },
+        checkbox(s.lineClosed, v => { s.lineClosed = v && s.linePts.length > 2; ed.commit(); this.render(); }, { disabled: s.linePts.length < 3 }), ' closed')));
+      b.append(el('p', { class: 'hint', text: `${s.linePts.length} points. Drag them on the stage; double-click the line to add one, right-click a point to delete it. The picture runs along the line, from its first point to its last.` }));
+    }
     if (s.shape === 'freeform') b.append(el('p', { class: 'hint', text: `${s.poly.length} points. Drag them on the stage; double-click an edge to add one, right-click a point to delete it.` }),
       el('div', { class: 'buttons' }, el('button', { text: 'Reset outline', on: { click: () => { s.poly = [...Array(6)].map((_, i) => { const a = 2 * Math.PI * (i + 0.5) / 6; return { x: 0.5 + 0.5 * Math.cos(a), y: 0.5 + 0.5 * Math.sin(a) }; }); ed.commit(); this.render(); } } })));
     if (s.shape === 'object3d') {

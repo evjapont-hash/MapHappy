@@ -97,7 +97,11 @@ std::string projectToJson(const Project& p, const std::string& projectFilePath, 
             else                                o[d.key] = d.get(s);
         }
         o["in"] = jquad(s.in); o["out"] = jquad(s.out);
-        if (s.shape == Shape::Line) { o["lineA"] = jv(s.lineA); o["lineB"] = jv(s.lineB); }
+        if (s.shape == Shape::Line) {
+            o["lineA"] = jv(s.linePts.front()); o["lineB"] = jv(s.linePts.back());      // (what versions before 1.0.1 read)
+            if (s.linePts.size() > 2) { json pts = json::array(); for (Vec2 v : s.linePts) pts.push_back(jv(v)); o["linePoints"] = pts; }
+            if (s.lineClosed) o["lineClosed"] = true;
+        }
         if (s.shape == Shape::Freeform) { json pts = json::array(); for (Vec2 v : s.poly) pts.push_back(jv(v)); o["points"] = pts; }
         if (!s.masks.empty()) {
             json masks = json::array();
@@ -350,8 +354,13 @@ static bool loadJson(Project& p, const std::string& text, const std::string& bas
             else { warn("\"" + s.name + "\" had an unusable output shape; it was reset"); for (int i = 0; i < 4; i++) s.out[i] = def.out[i]; }
             if (s.shape == Shape::Line) {
                 Vec2 a, b;
-                if (readPoint(o.value("lineA", json()), a) && readPoint(o.value("lineB", json()), b) && std::hypot(a.x - b.x, a.y - b.y) > 1e-5f) { s.lineA = a; s.lineB = b; }
+                std::vector<Vec2> pts;
+                bool ok = o.contains("linePoints") && o["linePoints"].is_array() && o["linePoints"].size() >= 2 && o["linePoints"].size() <= (size_t)kMaxLinePoints;
+                if (ok) for (const json& pj : o["linePoints"]) { Vec2 v; if (!readPoint(pj, v)) { ok = false; break; } pts.push_back(v); }
+                if (ok) s.linePts = pts;
+                else if (readPoint(o.value("lineA", json()), a) && readPoint(o.value("lineB", json()), b) && std::hypot(a.x - b.x, a.y - b.y) > 1e-5f) s.linePts = {a, b};
                 else warn("\"" + s.name + "\" had unusable line end points; they were reset");
+                s.lineClosed = get<bool>(o, "lineClosed", false) && s.linePts.size() > 2;
             }
             if (s.shape == Shape::Freeform) {
                 std::vector<Vec2> pts;

@@ -16,15 +16,33 @@ int main() {
     // ---- line
     ui.click(ui.uiCenter("button:+ Line"));
     ui.check("+ Line adds a line surface and selects it", [&] { return sel() && sel()->shape == Shape::Line && p.surfaces.size() == 1; });
-    ui.act([&] { sel()->mediaId = orange; sel()->lineA = {0.3f, 0.5f}; sel()->lineB = {0.6f, 0.5f}; }); ui.wait(3);
+    ui.act([&] { sel()->mediaId = orange; sel()->linePts.front() = {0.3f, 0.5f}; sel()->linePts.back() = {0.6f, 0.5f}; }); ui.wait(3);
     ui.check("the line shows on the stage between its ends", [&] { return isColor(ui.stagePixel(0.45f, 0.5f), 255, 128, 0, 6) && isColor(ui.stagePixel(0.45f, 0.4f), 0, 0, 0, 6); });
     ui.drag(at({0.6f, 0.5f}), at({0.7f, 0.2f}));
-    ui.check("dragging a line's end moves that end", [&] { return nearf(sel()->lineB.x, 0.7f, 0.01) && nearf(sel()->lineB.y, 0.2f, 0.01) && nearf(sel()->lineA.x, 0.3f, 1e-6); });
+    ui.check("dragging a line's end moves that end", [&] { return nearf(sel()->linePts.back().x, 0.7f, 0.01) && nearf(sel()->linePts.back().y, 0.2f, 0.01) && nearf(sel()->linePts.front().x, 0.3f, 1e-6); });
     ui.check("...and its quad follows", [&] { Vec2 q[4]; lineQuad(*sel(), p.stageAspect(), q); return nearf(sel()->out[1].x, q[1].x, 1e-5) && nearf(sel()->out[1].y, q[1].y, 1e-5); });
     ui.drag(at({0.5f, 0.35f}), at({0.5f, 0.45f}));                        // the middle of the line: its move handle
-    ui.check("dragging the middle moves the whole line", [&] { return nearf(sel()->lineA.y, 0.6f, 0.01) && nearf(sel()->lineB.y, 0.3f, 0.01); });
+    ui.check("dragging the middle moves the whole line", [&] { return nearf(sel()->linePts.front().y, 0.6f, 0.01) && nearf(sel()->linePts.back().y, 0.3f, 0.01); });
     ui.drag(at({0.3f, 0.6f}), at({0.7f, 0.3f}));                          // try to drop one end onto the other
-    ui.check("a line's two ends can't be dropped onto each other", [&] { return std::hypot(sel()->lineA.x - sel()->lineB.x, sel()->lineA.y - sel()->lineB.y) > 0.003f; });
+    ui.check("a line's two ends can't be dropped onto each other", [&] { return std::hypot(sel()->linePts.front().x - sel()->linePts.back().x, sel()->linePts.front().y - sel()->linePts.back().y) > 0.003f; });
+
+    // ---- a line with more points: double-click to add one, drag it, right-click to delete it, make it an outline
+    ui.act([&] { Surface* s = sel(); s->linePts = {{0.3f, 0.5f}, {0.7f, 0.5f}}; s->lineClosed = false; s->lineWidth = 0.02f; p.syncLines(); }); ui.wait(3);
+    ui.dclick(at({0.5f, 0.5f})); ui.wait(2);
+    ui.check("double-clicking a line adds a point there", [&] { return sel()->linePts.size() == 3 && nearf(sel()->linePts[1].x, 0.5f, 0.01); });
+    ui.drag(at({0.5f, 0.5f}), at({0.5f, 0.25f}));
+    ui.check("...which can be dragged (a bend)", [&] { return nearf(sel()->linePts[1].y, 0.25f, 0.01) && nearf(sel()->linePts[0].y, 0.5f, 1e-6); });
+    ui.check("...and the stage draws the bend", [&] { return isColor(ui.stagePixel(0.4f, 0.375f), 255, 128, 0, 6) && isColor(ui.stagePixel(0.5f, 0.45f), 0, 0, 0, 6); });
+    ui.dclick(at({0.4f, 0.375f})); ui.wait(2);
+    ui.check("another point on the first part", [&] { return sel()->linePts.size() == 4; });
+    ui.click(ui.uiCenter("check:lineClosed")); ui.wait(3);
+    ui.check("Outline (closed) joins the last point to the first", [&] { return sel()->lineClosed && isColor(ui.stagePixel(0.5f, 0.5f), 255, 128, 0, 6); });
+    ui.rclick(at({0.5f, 0.25f})); ui.wait(2);
+    ui.check("right-clicking a point deletes it", [&] { return sel()->linePts.size() == 3; });
+    ui.rclick([&ui, &p] { Vec2 v = p.selected()->linePts[1]; return ui.stagePos(v.x, v.y)(); }); ui.wait(2);
+    ui.check("...down to two (a straight line again, no longer an outline)", [&] { return sel()->linePts.size() == 2 && !sel()->lineClosed; });
+    ui.rclick(at({0.3f, 0.5f})); ui.wait(2);
+    ui.check("a line keeps at least two points", [&] { return sel()->linePts.size() == 2; });
 
     // ---- freeform
     ui.click(ui.uiCenter("button:+ Freeform"));

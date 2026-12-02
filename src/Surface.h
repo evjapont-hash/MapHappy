@@ -8,7 +8,7 @@
 
 // A surface's shape is a mask inside its quad. The quad is what you warp;
 // the shape (circle, triangle, freeform polygon) is cut out of it.
-//   Line     - the quad is built from two end points and a width (lineA, lineB, lineWidth)
+//   Line     - two or more points joined in order (closed: an outline), lineWidth thick; the picture runs along it
 //   Freeform - a polygon of any number of points (poly), in the quad's own 0..1 square
 //   Object3D - a 3D model (built-in or an OBJ file) wearing the media as its texture, rendered, then mapped by the quad
 enum class Shape { Quad = 0, Circle = 1, Triangle = 2, Line = 3, Freeform = 4, Object3D = 5 };
@@ -147,8 +147,10 @@ struct Surface {
     float hue = 0.0f;                                         // degrees around the colour wheel
     float saturation = 1.0f, contrast = 1.0f, brightness = 0.0f;
 
-    // ---- Line: its end points on the stage and its width (a fraction of the stage height)
-    Vec2  lineA{0.30f, 0.50f}, lineB{0.70f, 0.50f};
+    // ---- Line: its points on the stage (two or more, joined in order; closed = the last joins the first, an outline)
+    //      and its width (a fraction of the stage height). The picture runs along it, from the first point to the last.
+    std::vector<Vec2> linePts{{0.30f, 0.50f}, {0.70f, 0.50f}};
+    bool  lineClosed = false;
     float lineWidth = 0.02f;
     // ---- Freeform: the polygon's points, in the quad's 0..1 square
     std::vector<Vec2> poly = defaultPolygon();
@@ -166,15 +168,27 @@ struct Surface {
     double clock = 0.0;                                       // the show time the spins are at (set by applyTimeline; not saved)
 };
 
-// A line's quad: the segment from lineA to lineB, lineWidth thick, square in PIXELS (aspect = stage w / h).
+constexpr int kMaxLinePoints = 64;
+
+// A line's quad (what its transform turns and scales, and what its masks sit in), square in PIXELS (aspect = stage w / h):
+// for a straight line, the strip from its first point to its last, lineWidth thick; for one with more points, the box
+// round them all.
 inline bool lineQuad(const Surface& s, float aspect, Vec2 q[4]) {
-    const float dx = (s.lineB.x - s.lineA.x) * aspect, dy = s.lineB.y - s.lineA.y;
-    const float len = std::hypot(dx, dy);
-    if (len < 1e-6f) return false;
+    if (s.linePts.size() < 2) return false;
     const float hw = std::max(0.0005f, s.lineWidth) * 0.5f;
-    const float nx = -dy / len * hw / aspect, ny = dx / len * hw;     // the normal, back in stage units
-    q[0] = {s.lineA.x - nx, s.lineA.y - ny}; q[1] = {s.lineB.x - nx, s.lineB.y - ny};
-    q[2] = {s.lineB.x + nx, s.lineB.y + ny}; q[3] = {s.lineA.x + nx, s.lineA.y + ny};
+    if (s.linePts.size() == 2 && !s.lineClosed) {
+        const Vec2 a = s.linePts.front(), b = s.linePts.back();
+        const float dx = (b.x - a.x) * aspect, dy = b.y - a.y, len = std::hypot(dx, dy);
+        if (len < 1e-6f) return false;
+        const float nx = -dy / len * hw / aspect, ny = dx / len * hw;     // the normal, back in stage units
+        q[0] = {a.x - nx, a.y - ny}; q[1] = {b.x - nx, b.y - ny};
+        q[2] = {b.x + nx, b.y + ny}; q[3] = {a.x + nx, a.y + ny};
+        return true;
+    }
+    float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+    for (Vec2 p : s.linePts) { x0 = std::min(x0, p.x); x1 = std::max(x1, p.x); y0 = std::min(y0, p.y); y1 = std::max(y1, p.y); }
+    x0 -= hw / aspect; x1 += hw / aspect; y0 -= hw; y1 += hw;
+    q[0] = {x0, y0}; q[1] = {x1, y0}; q[2] = {x1, y1}; q[3] = {x0, y1};
     return true;
 }
 // Keeps a line's mapped quad in step with its end points (other shapes are left alone).
@@ -264,16 +278,39 @@ inline Vec2 rotateAspect(Vec2 v, float degrees, float aspect) {
 // A spin's angle at the surface's clock, kept small (a whole number of turns changes nothing).
 inline float spinAngle(float degreesPerSecond, double clock) { return (float)std::fmod((double)degreesPerSecond * clock, 360.0); }
 
+// The animatable transform, for one point of a surface whose quad has its middle at `c`.
+inline Vec2 transformOut(const Surface& s, float aspect, Vec2 c, Vec2 p) {
+    Vec2 v{(p.x - c.x) * s.scale * s.scaleX, (p.y - c.y) * s.scale * s.scaleY};   // scale first, in the quad's own directions...
+    v = rotateAspect(v, s.rotation + spinAngle(s.spin, s.clock), aspect);         // ...then turn...
+    return Vec2{c.x + v.x + s.posX, c.y + v.y + s.posY};                           // ...then move
+}
 inline void effectiveOut(const Surface& s, float aspect, Vec2 out[4]) {
     Vec2 base[4] = {s.out[0], s.out[1], s.out[2], s.out[3]};
-    if (s.shape == Shape::Line) lineQuad(s, aspect, base);           // a line's quad always follows its end points and width
+    if (s.shape == Shape::Line) lineQuad(s, aspect, base);           // a line's quad always follows its points and width
     const Vec2 c = quadCenter(base);
-    const float sx = s.scale * s.scaleX, sy = s.scale * s.scaleY;
-    for (int i = 0; i < 4; i++) {
-        Vec2 v{(base[i].x - c.x) * sx, (base[i].y - c.y) * sy};      // scale first, in the quad's own directions...
-        v = rotateAspect(v, s.rotation + spinAngle(s.spin, s.clock), aspect);   // ...then turn...
-        out[i] = Vec2{c.x + v.x + s.posX, c.y + v.y + s.posY};        // ...then move
+    for (int i = 0; i < 4; i++) out[i] = transformOut(s, aspect, c, base[i]);
+}
+// A line as drawn: its points with the transform applied, and its half width (scaled with it, as a fraction of the stage height).
+inline bool linePath(const Surface& s, float aspect, std::vector<Vec2>& pts, float& halfWidth) {
+    Vec2 base[4];
+    pts.clear();
+    if (!lineQuad(s, aspect, base)) return false;
+    const Vec2 c = quadCenter(base);
+    for (Vec2 p : s.linePts) pts.push_back(transformOut(s, aspect, c, p));
+    halfWidth = std::max(0.0005f, s.lineWidth) * 0.5f * std::sqrt(std::fabs(s.scale * s.scaleX * s.scale * s.scaleY));
+    return true;
+}
+// How far a stage point is from a line's middle, as a fraction of the stage height.
+inline float lineDistance(const std::vector<Vec2>& pts, bool closed, Vec2 p, float aspect) {
+    float best = 1e9f;
+    const int n = (int)pts.size(), segs = closed ? n : n - 1;
+    for (int i = 0; i < segs; i++) {
+        const Vec2 a = pts[i], b = pts[(i + 1) % n];
+        const float ex = (b.x - a.x) * aspect, ey = b.y - a.y, wx = (p.x - a.x) * aspect, wy = p.y - a.y;
+        const float t = std::max(0.0f, std::min(1.0f, (wx * ex + wy * ey) / std::max(1e-12f, ex * ex + ey * ey)));
+        best = std::min(best, std::hypot(wx - ex * t, wy - ey * t));
     }
+    return best;
 }
 
 // aspect = the media's width / height. The picture is moved, zoomed and spun, which means the window

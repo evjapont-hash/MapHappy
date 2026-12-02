@@ -52,27 +52,54 @@ function rotateAspect(v, degrees, aspect) {
   return { x: (px * c - py * s) / aspect, y: px * s + py * c };
 }
 
-// A line's quad: from lineA to lineB, lineWidth thick, square in pixels. null if both ends are together.
+// A line's quad (what its transform turns and scales), square in pixels, as in the desktop app's Surface.h: for a
+// straight line, the strip from its first point to its last, lineWidth thick; with more points, the box round them all.
 export function lineQuad(s, aspect) {
-  const dx = (s.lineB.x - s.lineA.x) * aspect, dy = s.lineB.y - s.lineA.y, len = Math.hypot(dx, dy);
-  if (len < 1e-6) return null;
-  const hw = Math.max(0.0005, s.p.lineWidth) * 0.5, nx = -dy / len * hw / aspect, ny = dx / len * hw;
-  return [{ x: s.lineA.x - nx, y: s.lineA.y - ny }, { x: s.lineB.x - nx, y: s.lineB.y - ny },
-          { x: s.lineB.x + nx, y: s.lineB.y + ny }, { x: s.lineA.x + nx, y: s.lineA.y + ny }];
+  const pts = s.linePts;
+  if (!pts || pts.length < 2) return null;
+  const hw = Math.max(0.0005, s.p.lineWidth) * 0.5;
+  if (pts.length === 2 && !s.lineClosed) {
+    const a = pts[0], b = pts[1], dx = (b.x - a.x) * aspect, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 1e-6) return null;
+    const nx = -dy / len * hw / aspect, ny = dx / len * hw;
+    return [{ x: a.x - nx, y: a.y - ny }, { x: b.x - nx, y: b.y - ny }, { x: b.x + nx, y: b.y + ny }, { x: a.x + nx, y: a.y + ny }];
+  }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y), x0 = Math.min(...xs) - hw / aspect, x1 = Math.max(...xs) + hw / aspect, y0 = Math.min(...ys) - hw, y1 = Math.max(...ys) + hw;
+  return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+}
+// A line as drawn: its points with the transform applied, and its half width (scaled with it). null if it can't be drawn.
+export function linePath(s, aspect) {
+  const base = lineQuad(s, aspect);
+  if (!base) return null;
+  const c = quadCenter(base), p = s.p;
+  return { points: s.linePts.map(q => transformOut(s, aspect, c, q)), halfWidth: Math.max(0.0005, p.lineWidth) * 0.5 * Math.sqrt(Math.abs(p.scale * p.scaleX * p.scale * p.scaleY)) };
+}
+// How far a stage point is from a line's middle, as a fraction of the stage height.
+export function lineDistance(pts, closed, q, aspect) {
+  let best = Infinity;
+  const n = pts.length, segs = closed ? n : n - 1;
+  for (let i = 0; i < segs; i++) {
+    const a = pts[i], b = pts[(i + 1) % n], ex = (b.x - a.x) * aspect, ey = b.y - a.y, wx = (q.x - a.x) * aspect, wy = q.y - a.y;
+    const t = Math.max(0, Math.min(1, (wx * ex + wy * ey) / Math.max(1e-12, ex * ex + ey * ey)));
+    best = Math.min(best, Math.hypot(wx - ex * t, wy - ey * t));
+  }
+  return best;
 }
 
 // A spin's angle at a show time (deg/s x s), kept small: whole turns change nothing.
 export const spinAngle = (degPerSec, clock) => ((degPerSec || 0) * (clock || 0)) % 360;
 
 // The output quad as drawn: the mapped quad moved / spun / scaled by the animatable transform (aspect = stage w/h).
+// The animatable transform, for one point of a surface whose quad has its middle at `c`.
+export function transformOut(s, aspect, c, q) {
+  const p = s.p;
+  let v = { x: (q.x - c.x) * p.scale * p.scaleX, y: (q.y - c.y) * p.scale * p.scaleY };
+  v = rotateAspect(v, p.rotation + spinAngle(p.spin, s.clock), aspect);
+  return { x: c.x + v.x + p.posX, y: c.y + v.y + p.posY };
+}
 export function effectiveOut(s, aspect) {
-  const base = (s.shape === 'line' && lineQuad(s, aspect)) || s.out;
-  const c = quadCenter(base), p = s.p, sx = p.scale * p.scaleX, sy = p.scale * p.scaleY;
-  return base.map(q => {
-    let v = { x: (q.x - c.x) * sx, y: (q.y - c.y) * sy };
-    v = rotateAspect(v, p.rotation + spinAngle(p.spin, s.clock), aspect);
-    return { x: c.x + v.x + p.posX, y: c.y + v.y + p.posY };
-  });
+  const base = (s.shape === 'line' && lineQuad(s, aspect)) || s.out, c = quadCenter(base);
+  return base.map(q => transformOut(s, aspect, c, q));
 }
 
 // The input quad as sampled: the picture moved / zoomed / spun inside the surface (aspect = media w/h).

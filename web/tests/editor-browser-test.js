@@ -238,7 +238,7 @@ try {
     expect('with a keyframe selected, Delete deletes the keyframe, not the surface', ed.selected() === s && tr.clips[0].keys.length === 1);
 
     ops.addSurface(ed.show, 'line', 1); const ln = ed.show.surfaces[0]; ed.select(ln.id); const cp = ed.duplicate(ln);
-    expect('a duplicated line is moved aside too', near(cp.lineA.x, ln.lineA.x + 0.03, 1e-6));
+    expect('a duplicated line is moved aside too', near(cp.linePts[0].x, ln.linePts[0].x + 0.03, 1e-6));
     }
 
   // ---- clips and keyframes on the timeline: select several, copy, paste, move, clips
@@ -468,6 +468,24 @@ try {
     click([...doc.querySelectorAll('.menu button')].find(b => b.textContent.startsWith('Delete this workspace'))); await frames(1);
     expect('deleting a workspace keeps its animation, and goes back to All', !sh.workspaces.length && tab('All').classList.contains('on') && sh.timeline.tracks.length === 13);
     tv.heights.clear(); }
+
+  // ---- lines with more points, on the stage
+  { ed.newShow(); const l = ops.addSurface(ed.show, 'line', 1); l.linePts = [{ x: 0.3, y: 0.5 }, { x: 0.7, y: 0.5 }]; ed.commit(); ed.select(l.id); await frames(2);
+    const at = q => { const s = onStage(q), b = overlay.getBoundingClientRect(); return { clientX: b.left + s.x, clientY: b.top + s.y }; };
+    overlay.dispatchEvent(new win.MouseEvent('dblclick', { bubbles: true, ...at({ x: 0.5, y: 0.5 }) })); await frames(1);
+    expect('double-clicking a line adds a point there', l.linePts.length === 3 && near(l.linePts[1].x, 0.5, 0.005));
+    await drag(overlay, onStage({ x: 0.5, y: 0.5 }), onStage({ x: 0.5, y: 0.25 }));
+    expect('...which can be dragged into a bend', near(l.linePts[1].y, 0.25, 0.005) && near(l.linePts[0].y, 0.5, 1e-9));
+    const outline = [...doc.querySelectorAll('#panel .row')].find(r => r.querySelector('label')?.textContent === 'Outline')?.querySelector('input');
+    expect('the inspector has an Outline (closed) switch', !!outline && !outline.disabled);
+    outline.click(); await frames(2);
+    expect('...which joins the last point to the first', l.lineClosed);
+    overlay.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...at(l.linePts[1]) })); await frames(1);
+    expect('right-clicking a point deletes it (and two points are no outline)', l.linePts.length === 2 && !l.lineClosed);
+    overlay.dispatchEvent(new win.MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...at(l.linePts[0]) })); await frames(1);
+    expect('a line keeps at least two points', l.linePts.length === 2);
+    await drag(overlay, onStage({ x: 0.5, y: 0.5 }), onStage({ x: 0.5, y: 0.6 }));
+    expect('dragging the line moves it', near(l.linePts[0].y, 0.6, 0.005) && near(l.linePts[1].y, 0.6, 0.005)); }
 
   // ---- several surfaces into a folder at once
   { ed.newShow(); for (const sh of ['circle', 'triangle', 'quad']) ops.addSurface(ed.show, sh, 1);

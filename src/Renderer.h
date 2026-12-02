@@ -17,9 +17,13 @@ uniform sampler2D uTex;
 uniform mat3  uInvOut;    // stage (normalized) -> surface unit square
 uniform mat3  uIn;        // surface unit square -> media (normalized)
 uniform vec2  uRes;       // render target size in pixels
-uniform int   uShape;     // 0 quad (and line), 1 circle, 2 triangle, 4 freeform polygon
+uniform int   uShape;     // 0 quad, 1 circle, 2 triangle, 4 freeform polygon, 5 line (uPath)
 uniform vec2  uPoly[64];  // freeform: the polygon, in the unit square
 uniform int   uPolyN;
+uniform vec2  uPath[64];  // a line: its points on the stage (0..1), its point count, closed (an outline) or not, and half its width (stage heights)
+uniform int   uPathN;
+uniform int   uPathClosed;
+uniform float uPathHW;
 // masks, in the surface's unit square: shape 0 rect / 1 ellipse / 2 polygon, mode 0 hide inside / 1 show only inside
 uniform int   uMaskCount;
 uniform int   uMaskShape[6];
@@ -86,6 +90,35 @@ float maskFactor(vec2 s) {
     return f;
 }
 
+// A line: where along it (x: 0 at its first point, 1 at its last) and across it (y: 0..1) a stage point is, and how
+// far inside it the point is (z, like edgeDistance). Corners are round; the two ends of an open line are flat.
+vec3 pathCoords(vec2 p) {
+    vec2 k = vec2(uRes.x / uRes.y, 1.0), P = p * k;                // (in proportion: a stage height is 1)
+    bool closed = uPathClosed != 0;
+    int segs = closed ? uPathN : uPathN - 1;
+    float total = 0.0;
+    for (int i = 0; i < segs; i++) total += length((uPath[i + 1 == uPathN ? 0 : i + 1] - uPath[i]) * k);
+    total = max(total, 1e-6);
+    float best = 1e9, bu = 0.0, bv = 0.5, acc = 0.0;
+    for (int i = 0; i < segs; i++) {
+        vec2 a = uPath[i] * k, e = uPath[i + 1 == uPathN ? 0 : i + 1] * k - a;
+        float len = length(e), t = dot(P - a, e) / max(len * len, 1e-12), tc = clamp(t, 0.0, 1.0);
+        if (!closed && i == 0 && t < 0.0) tc = t;                    // beyond the ends: flat, like the end of a strip
+        if (!closed && i == segs - 1 && t > 1.0) tc = t;
+        vec2 w = P - (a + e * tc);
+        float dist = length(w);
+        if (dist < best) {
+            best = dist;
+            float side = (e.x * (P.y - a.y) - e.y * (P.x - a.x)) >= 0.0 ? 1.0 : -1.0;
+            bu = (acc + tc * len) / total;
+            bv = 0.5 + side * dist / (2.0 * max(uPathHW, 1e-6));
+        }
+        acc += len;
+    }
+    float across = 0.5 - abs(bv - 0.5), along = closed ? 1.0 : min(bu, 1.0 - bu);
+    return vec3(bu, bv, min(across, along));
+}
+
 // How far inside the shape a point is, in unit-square units (negative = outside).
 float edgeDistance(vec2 s) {
     if (uShape == 4) return polyDistance(s);
@@ -101,11 +134,13 @@ float edgeDistance(vec2 s) {
 
 void main() {
     vec2 p = vec2(gl_FragCoord.x / uRes.x, 1.0 - gl_FragCoord.y / uRes.y);
-    vec3 q = uInvOut * vec3(p, 1.0);
-    vec2 s = q.xy / q.z;
+    vec3 q = vec3(0.0, 0.0, 1.0);
+    vec2 s;
+    float d;
+    if (uShape == 5) { vec3 pc = pathCoords(p); s = pc.xy; d = pc.z; }      // a line: along it and across it
+    else { q = uInvOut * vec3(p, 1.0); s = q.xy / q.z; d = edgeDistance(s); }
 
     // Coverage of this pixel by the shape: a one-pixel soft edge instead of a hard jagged cut.
-    float d = edgeDistance(s);
     float edgeAlpha = clamp(d / max(fwidth(d), 1e-6) + 0.5, 0.0, 1.0);
 
     vec2 t = s;
@@ -159,6 +194,7 @@ public:
         locOpacity_ = u("uOpacity"); locFlip_ = u("uFlip"); locTint_ = u("uTint"); locHue_ = u("uHue"); locSat_ = u("uSat");
         locContrast_ = u("uContrast"); locBright_ = u("uBright"); locFeather_ = u("uFeather"); locBlend_ = u("uBlend");
         locPoly_ = u("uPoly"); locPolyN_ = u("uPolyN");
+        locPath_ = u("uPath"); locPathN_ = u("uPathN"); locPathClosed_ = u("uPathClosed"); locPathHW_ = u("uPathHW");
         locMaskCount_ = u("uMaskCount"); locMaskShape_ = u("uMaskShape"); locMaskMode_ = u("uMaskMode"); locMaskFeather_ = u("uMaskFeather");
         locMaskBox_ = u("uMaskBox"); locMaskStart_ = u("uMaskStart"); locMaskN_ = u("uMaskN"); locMaskPts_ = u("uMaskPts");
         glGenVertexArrays(1, &vao_);
@@ -224,7 +260,16 @@ public:
             glBindTexture(GL_TEXTURE_2D, tex);
             glUniformMatrix3fv(locInvOut_, 1, GL_TRUE, invOut.m);   // GL_TRUE: our matrices are row-major
             glUniformMatrix3fv(locIn_,     1, GL_TRUE, inH.m);
-            glUniform1i(locShape_, (s.shape == Shape::Line || s.shape == Shape::Object3D) ? 0 : (int)s.shape);   // a line or a 3D object fills its quad
+            glUniform1i(locShape_, s.shape == Shape::Object3D ? 0 : s.shape == Shape::Line ? 5 : (int)s.shape);   // a 3D object fills its quad
+            if (s.shape == Shape::Line) {
+                std::vector<Vec2> path; float hw = 0.0f;
+                if (!linePath(s, stageAspect, path, hw) || path.size() < 2) continue;
+                const int n = std::min<int>((int)path.size(), kMaxLinePoints);
+                glUniform2fv(locPath_, n, &path[0].x);
+                glUniform1i(locPathN_, n);
+                glUniform1i(locPathClosed_, s.lineClosed && n > 2 ? 1 : 0);
+                glUniform1f(locPathHW_, hw);
+            }
             if (s.shape == Shape::Freeform) {
                 const int n = std::min<int>((int)s.poly.size(), kMaxPolyPoints);
                 glUniform2fv(locPoly_, n, &s.poly[0].x);
@@ -392,7 +437,7 @@ private:
     std::map<const MeshData*, GpuMesh> meshes_;
     std::map<int, ObjTarget> objTargets_;                   // by surface id
     GLint locTex_ = -1, locInvOut_ = -1, locIn_ = -1, locRes_ = -1, locShape_ = -1, locOpacity_ = -1, locFlip_ = -1;
-    GLint locPoly_ = -1, locPolyN_ = -1;
+    GLint locPoly_ = -1, locPolyN_ = -1, locPath_ = -1, locPathN_ = -1, locPathClosed_ = -1, locPathHW_ = -1;
     GLint locMaskCount_ = -1, locMaskShape_ = -1, locMaskMode_ = -1, locMaskFeather_ = -1, locMaskBox_ = -1, locMaskStart_ = -1, locMaskN_ = -1, locMaskPts_ = -1;
     GLint locTint_ = -1, locHue_ = -1, locSat_ = -1, locContrast_ = -1, locBright_ = -1, locFeather_ = -1, locBlend_ = -1;
 };
