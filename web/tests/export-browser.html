@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>MapHappy: exporting a show as a video file</title>
+<!-- Exports a short show and checks the file: its length and size, the picture following the animation, a video
+     following the timeline, and the song. Results below and in the title ("PASSED n" / "FAILED n"). -->
+<style>body { margin: 0; font: 13px monospace; } iframe { border: 0; display: block; width: 1500px; height: 850px; }</style>
+<pre id="out-log">running...</pre>
+<iframe id="ed" src="../editor.html?test"></iframe>
+<script type="module">
+  import { makeVideo } from './make-video.js';
+  const lines = []; let passed = 0, failed = 0;
+  const log = document.getElementById('out-log');
+  const expect = (what, ok) => { lines.push(`${ok ? 'PASS' : 'FAIL'}  ${what}`); ok ? passed++ : failed++; log.textContent = lines.join('\n') + '\n...'; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (fn, ms = 10000) => { for (let t = 0; t < ms; t += 50) { try { if (fn()) return true; } catch { /* not yet */ } await sleep(50); } return false; };
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+  try {
+    const step = s => { log.textContent = lines.join('\n') + '\n... ' + s; }; step('making the clip');
+    const clip = await makeVideo(); step('clip made');
+    const frame = document.getElementById('ed'), win = frame.contentWindow;
+    await until(() => win.__editor?.show && frame.contentDocument.querySelector('#panel .item'));
+    const ed = win.__editor, ops = await import('../js/editor-ops.js'), gen = await import('../js/gendefs.js'), media = await import('../js/media.js');
+    ed.newShow();
+    // a small stage (quick to encode): a white solid fading in on the left, the test video on the right
+    step('editor ready'); ed.show.outW = 320; ed.show.outH = 180; ed.commit(); ed.load(JSON.parse(ed.snapshot), { keepMedia: true, resetHistory: false });
+    const e = gen.newGeneratorEntry(2, 'solid', 'White'); e.width = e.height = 16; e.params.color = [1, 1, 1, 1];
+    ed.show.mediaList.push(e); ed.show.media.set(2, media.createSource(ed.gl, e, ed.files.resolve, () => {}));
+    const a = ed.show.surfaces[0]; a.media = 2; a.out = [{ x: 0, y: 0 }, { x: 0.5, y: 0 }, { x: 0.5, y: 1 }, { x: 0, y: 1 }];
+    ops.setKey(ed.show, a.id, 'opacity', 0, 0); ops.setKey(ed.show, a.id, 'opacity', 2, 1);
+    await ed.addFiles([new win.File([clip], 'clip.webm', { type: 'video/webm' })]);
+    const vid = ed.show.mediaList.find(m => m.kind === 'video');
+    const b = ops.addSurface(ed.show, 'quad', vid.id); b.out = [{ x: 0.5, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0.5, y: 1 }];
+    // a song: a tone, 2.5 s
+    step('song'); const tone = new OfflineAudioContext(2, 48000 * 2.5, 48000), osc = tone.createOscillator(); osc.frequency.value = 440; osc.connect(tone.destination); osc.start();
+    const song = ops.addSong(ed.show, 'tone.wav', 'music/tone.wav', 2.5); ed.clock.buffers.set(song, await tone.startRendering());
+    ed.commit();
+    step('waiting for the video'); await until(() => ed.show.media.get(vid.id)?.ready); step('exporting');
+    let progress = 0;
+    const t0 = performance.now();
+    const blob = await (await import('../js/editor/export.js')).exportVideo(ed, { fps: 30, onProgress: k => { progress = k; } });
+    expect(`the show is exported as a WebM file (${(blob.size / 1024).toFixed(0)} KB in ${((performance.now() - t0) / 1000).toFixed(1)} s)`, blob.type === 'video/webm' && blob.size > 10000 && progress === 1);
+    // play the file back
+    const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(blob);
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error?.message)); });
+    expect(`it is as long as the song (${v.duration.toFixed(2)} s) and the stage's size`, near(v.duration, 2.5, 0.1) && v.videoWidth === 320 && v.videoHeight === 180);
+    const c = Object.assign(document.createElement('canvas'), { width: 320, height: 180 }), g = c.getContext('2d', { willReadFrequently: true });
+    const at = async t => { v.currentTime = t; await new Promise(r => { v.onseeked = r; }); g.drawImage(v, 0, 0); return { left: g.getImageData(80, 90, 1, 1).data, right: g.getImageData(240, 90, 1, 1).data }; };
+    const early = await at(0.25), late = await at(1.9);
+    expect(`the picture follows the timeline (the white fades in: ${early.left[0]} -> ${late.left[0]})`, early.left[0] < 60 && late.left[0] > 200);
+    expect(`...and the video plays along it from the show's start (green -> red: ${early.right[0]},${early.right[1]} -> ${late.right[0]},${late.right[1]})`, early.right[1] > early.right[0] + 80 && late.right[0] > late.right[1] + 40);
+    const sound = await new AudioContext().decodeAudioData(await blob.arrayBuffer());
+    const d = sound.getChannelData(0), rms = Math.sqrt(d.slice(24000, 72000).reduce((s, x) => s + x * x, 0) / 48000);
+    expect(`it has the song (${sound.duration.toFixed(2)} s of sound, level ${rms.toFixed(2)})`, near(sound.duration, 2.5, 0.15) && rms > 0.3);
+    expect('the editor carries on afterwards, as it was', !ed.exporting && !win.document.documentElement.dataset.error);
+    let stop = false;
+    const half = await (await import('../js/editor/export.js')).exportVideo(ed, { fps: 30, onProgress: k => { if (k > 0.2) stop = true; }, cancelled: () => stop });
+    expect('an export can be cancelled', half === null && !ed.exporting);
+  } catch (e) { expect(`crashed: ${e.stack || e}`, false); }
+  lines.push(failed ? `SOME CHECKS FAILED (${passed} passed, ${failed} failed)` : `ALL CHECKS PASSED (${passed} passed, 0 failed)`);
+  log.textContent = lines.join('\n');
+  document.title = failed ? `FAILED ${failed}` : `PASSED ${passed}`;
+</script>

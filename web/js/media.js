@@ -160,7 +160,7 @@ class Video {
   get shouldPlay() { return this.started && this.wantPlay && !this.frozen; }
   update() {
     const now = performance.now();
-    if (this.video.paused && this.shouldPlay && !this.failed && now - (this.lastResume || 0) > 500) { this.lastResume = now; this.resume(); }   // paused by the browser: play on
+    if (this.video.paused && this.shouldPlay && !this.failed && !this.exporting && now - (this.lastResume || 0) > 500) { this.lastResume = now; this.resume(); }   // paused by the browser: play on
     if (!this.ready || this.video.readyState < 2) return;
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.tex);

@@ -10,6 +10,7 @@ import { detectBeats } from '../beat.js';
 import * as ops from '../editor-ops.js';
 import { splitAudioClip, deleteAudioClip } from '../editor-ops.js';
 import { StageView } from './stage.js';
+import { exportVideo, showEnd } from './export.js';
 import { TimelineView } from './timeline-view.js';
 import { Panels, AUDIO_EXT, VIDEO_EXT, OBJ_EXT } from './panels.js';
 import { el } from './ui.js';
@@ -364,6 +365,33 @@ class Editor {
     this.status('Downloaded maphappy-show.zip: unzip it into your repository\'s web/ folder (replacing web/show), then commit and push to publish.');
   }
 
+  // ---------------------------------------------------------------- export video
+  // Renders the whole show into a video file (WebM) and downloads it: smooth on any computer, in any video player.
+  async exportVideo() {
+    if (this.exporting) return;
+    this.clock.pause();
+    const box = $('exportbox'), bar = $('exportbar'), text = $('exporttext'), back = this.clock.time;
+    const length = showEnd(this.show), mins = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+    let stop = false;
+    $('exportcancel').onclick = () => { stop = true; text.textContent = 'Stopping…'; };
+    box.hidden = false; bar.style.width = '0%';
+    text.textContent = `Rendering ${mins(length)} of show at ${this.show.outW} × ${this.show.outH}, 30 frames a second…`;
+    try {
+      const blob = await exportVideo(this, { fps: 30, cancelled: () => stop,
+        onProgress: (k, left) => { bar.style.width = `${(k * 100).toFixed(1)}%`; if (!stop) text.textContent = k >= 0.97 ? 'Adding the sound…' : `Rendering: ${Math.round(k * 100)}%, about ${mins(Math.max(0, left))} left`; } });
+      if (blob) {
+        const name = `${(document.getElementById('showname')?.textContent || 'maphappy-show').replace(/[^\w\- ]+/g, '').trim() || 'maphappy-show'}.webm`;
+        download(blob, name);
+        this.status(`Downloaded ${name} (${(blob.size / 1048576).toFixed(0)} MB). Play it full screen on the projector's computer: VLC, Windows Media Player or Chrome all play it.`);
+      } else this.status('Export stopped.');
+    } catch (e) {
+      this.status(`Couldn't export the video: ${e.message || e}`);
+    } finally {
+      box.hidden = true;
+      this.seek(back);
+    }
+  }
+
   // ---------------------------------------------------------------- live presets
   setLive(on) { this.live = on; $('live').classList.toggle('on', on); if (this.panels.tab === 'presets') this.panels.render(); }
   storePreset(slot) {
@@ -380,6 +408,7 @@ class Editor {
 
   // ---------------------------------------------------------------- every frame
   frame(now, last) {
+    if (this.exporting) { requestAnimationFrame(n => this.frame(n, now)); return; }      // (an export is drawing)
     const dt = Math.min(0.1, (now - last) / 1000);
     this.clock.tick();
     const t = Math.max(0, this.clock.time);
@@ -419,6 +448,7 @@ on('openPublished', () => { if (confirmDiscard()) ed.openPublished(); });
 $('openFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length && confirmDiscard()) ed.openFiles(f); });
 on('save', () => ed.saveProject());
 on('zip', () => ed.downloadForWeb());
+on('exportVideo', () => ed.exportVideo());
 on('play', () => ed.togglePlay());
 on('undo', () => ed.undoStep(true));
 on('redo', () => ed.undoStep(false));

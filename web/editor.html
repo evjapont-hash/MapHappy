@@ -196,6 +196,12 @@
   .menu button { justify-content: flex-start; border: 0; background: none; height: 30px; }
   .menu button:hover:not(:disabled) { background: var(--accent-soft); }
   .menu-sep { height: 1px; background: var(--border-strong); margin: 4px 2px; }
+  #exportbox { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.7); display: grid; place-items: center; }
+  #exportbox[hidden] { display: none; }
+  .exportcard { width: min(460px, 90vw); background: #101010; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px 24px; }
+  .exportcard h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .exporttrack { height: 6px; background: #222; border-radius: 3px; overflow: hidden; margin: 12px 0; }
+  #exportbar { height: 100%; width: 0; background: #fff; transition: width 200ms linear; }
   #helpbox { position: fixed; right: 16px; top: 56px; width: min(480px, 92vw); max-height: 80vh; overflow-y: auto; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 16px 20px; z-index: 15; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); line-height: 1.55; }
   #helpbox .icon { display: inline-block; vertical-align: -2px; color: var(--key); }
   #helpbox h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
@@ -240,6 +246,7 @@
     <button id="help" class="ghost iconbtn" title="How to make a show" aria-label="Help"><span data-icon="help"></span></button>
   </div>
   <span class="sep"></span>
+  <button id="exportVideo" class="ghost" title="Render the show into a video file (WebM, with the song): it plays smoothly on any computer, in any video player"><span data-icon="video"></span><span class="label-wide">Export video</span></button>
   <button id="zip" class="primary" title="The show and all its files as a .zip, ready to publish"><span data-icon="publish"></span>Download for the web</button>
 </header>
 <main>
@@ -267,6 +274,15 @@
   </section>
 </main>
 <div id="status" role="status" aria-live="polite"></div>
+<div id="exportbox" hidden role="dialog" aria-modal="true" aria-labelledby="exporttitle">
+  <div class="exportcard">
+    <h2 id="exporttitle">Exporting the video</h2>
+    <p id="exporttext"></p>
+    <div class="exporttrack"><div id="exportbar"></div></div>
+    <p class="hint">Every frame is drawn at its exact moment, so this takes a while for a long show; keep this tab open. The video downloads when it is done.</p>
+    <button id="exportcancel">Cancel</button>
+  </div>
+</div>
 <div id="helpbox" hidden>
   <h2>Making a show</h2>
   <ol>
@@ -276,6 +292,7 @@
     <li><b>Animate</b>: move the playhead, set a value, press the keyframe button (<span data-icon="key" data-size="12"></span>) next to it. Move the playhead again, change the value: once a setting has a keyframe, changing it adds one at the playhead.</li>
     <li><b>Presets</b> (Presets tab): store looks on the keys 1–9 and 0, and play them live with <i>Live</i> on.</li>
     <li><b>Projector</b>: <i>Output</i> opens a window with only the stage. Drag it onto the projector, double-click it for full screen, and line your surfaces up on the real object while you watch it.</li>
+    <li><b>Video file</b>: <i>Export video</i> renders the whole show (with the song) into a video file that plays smoothly in any video player, full screen on the projector. Videos in it follow the timeline from the start of the show; presets played by hand aren't recorded.</li>
     <li><b>Publish</b>: <i>Download for the web</i> → unzip into your repository's <code>web/</code> folder (replacing <code>web/show</code>) → commit and push. The published page then plays it.</li>
   </ol>
   <p class="dim">Your work is autosaved in this browser (files you add too). Save downloads the project file, which also opens in the desktop MapHappy.</p>
