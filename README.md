@@ -15,7 +15,8 @@ artwork from any commercial product and is not affiliated with one.
 > builds and passes its tests on Linux and macOS in CI, but nobody has used the app on a Mac yet.
 
 **[Try the web editor](https://evjapont-hash.github.io/MapHappy/editor.html)** (nothing to install) ·
-**[Watch a show](https://evjapont-hash.github.io/MapHappy/)** ·
+**[Watch the show (video)](https://evjapont-hash.github.io/MapHappy/watch.html)** ·
+**[Play it live](https://evjapont-hash.github.io/MapHappy/)** ·
 **[Download for Windows](https://github.com/evjapont-hash/MapHappy/releases/latest)**
 
 ![The desktop editor: the surfaces and their settings, the input and stage views, and the Conductor timeline](docs/desktop-editor.png)

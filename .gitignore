@@ -17,3 +17,4 @@ imgui.ini
 # ...except the show the web player publishes: its song, videos and models must be online with it
 !web/show/**
 !web/tests/demo-show/**
+!web/video/**

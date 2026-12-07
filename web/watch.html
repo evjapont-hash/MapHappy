@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rave Projection Show · MapHappy</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #fff; font: 15px/1.6 Inter, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { padding: 20px clamp(16px, 4vw, 48px); border-bottom: 1px solid #2a2a2a; display: flex; align-items: center; gap: 20px; }
+  header img { width: 48px; height: 48px; flex: none; }
+  h1 { margin: 0; font-size: clamp(20px, 2.6vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .byline { margin: 4px 0 0; color: #9a9a9a; }
+  a { color: #fff; }
+  main { padding: 24px clamp(16px, 4vw, 48px) 48px; }
+  video { display: block; width: 100%; max-width: 1280px; margin: 0 auto; aspect-ratio: 16 / 9; background: #0a0a0a; }
+  .about { max-width: 1280px; margin: 16px auto 0; color: #c4c4c4; }
+  .about p { margin: 0 0 8px; max-width: 72ch; }
+  a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="">
+  <div>
+    <h1>MapHappy &middot; Rave Projection Show</h1>
+    <p class="byline">by <strong>Evan Pontrich</strong> &middot; <a href="index.html">Play it live in your browser</a> &middot; <a href="editor.html">Open the editor</a></p>
+  </div>
+</header>
+<main>
+  <video src="video/ProjectionMappingShow_Kyoto.mp4" controls playsinline preload="metadata" aria-label="The Rave Projection Show, projected onto a real set, filmed"></video>
+  <div class="about">
+    <p>The show projected onto a real set, filmed. It was mapped and choreographed to the music in MapHappy, my projection-mapping tool.</p>
+  </div>
+</main>
+</body>
+</html>
