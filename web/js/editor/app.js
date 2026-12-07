@@ -20,7 +20,8 @@ import { CHANNEL, frameMessage } from '../output.js';
 const $ = id => document.getElementById(id);
 fillIcons();
 const AUTOSAVE = 'maphappy-editor-show';
-const PUBLISHED = new URL('show/show.maphappy', location.href).href;
+// The published show; the automated tests (editor.html?test) use the small demo show instead, so they stay quick.
+const PUBLISHED = new URL(new URLSearchParams(location.search).has('test') ? 'tests/demo-show/show.maphappy' : 'show/show.maphappy', location.href).href;
 
 class Editor {
   constructor() {

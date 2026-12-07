@@ -5,7 +5,7 @@
      following the timeline, and the song. Results below and in the title ("PASSED n" / "FAILED n"). -->
 <style>body { margin: 0; font: 13px monospace; } iframe { border: 0; display: block; width: 1500px; height: 850px; }</style>
 <pre id="out-log">running...</pre>
-<iframe id="ed" src="../editor.html?test"></iframe>
+<iframe id="ed"></iframe>
 <script type="module">
   import { makeVideo } from './make-video.js';
   const lines = []; let passed = 0, failed = 0;
@@ -17,6 +17,7 @@
   try {
     const step = s => { log.textContent = lines.join('\n') + '\n... ' + s; }; step('making the clip');
     const clip = await makeVideo(); step('clip made');
+    document.getElementById('ed').src = '../editor.html?test';      // (the editor only now: while it loads it would slow the clip down a lot)
     const frame = document.getElementById('ed'), win = frame.contentWindow;
     await until(() => win.__editor?.show && frame.contentDocument.querySelector('#panel .item'));
     const ed = win.__editor, ops = await import('../js/editor-ops.js'), gen = await import('../js/gendefs.js'), media = await import('../js/media.js');

@@ -5,7 +5,7 @@
      (a canvas recorded with MediaRecorder), so no file is needed. Results below and in the title ("PASSED n" / "FAILED n"). -->
 <style>body { margin: 0; font: 13px monospace; } iframe { border: 0; display: block; } #ed { width: 1500px; height: 850px; } #out { width: 640px; height: 360px; }</style>
 <pre id="out-log">running...</pre>
-<iframe id="ed" src="../editor.html?test"></iframe>
+<iframe id="ed"></iframe>
 <iframe id="out"></iframe>
 <script type="module">
   import { makeVideo } from './make-video.js';
@@ -19,6 +19,7 @@
   // (MediaRecorder doesn't record in a headless browser, and this way no video file has to be kept in the repository).
   try {
     const file = await makeVideo();
+    document.getElementById('ed').src = '../editor.html?test';      // (the editor only now: while it loads it would slow the clip down a lot)
     const edFrame = document.getElementById('ed');
     await until(() => edFrame.contentWindow.__editor?.show && edFrame.contentDocument.querySelector('#panel .item'), 10000);
     const ed = edFrame.contentWindow.__editor;

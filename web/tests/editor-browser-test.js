@@ -39,8 +39,8 @@ function stagePixel(fx, fy) {
 }
 
 try {
-  const published = await (await fetch('../show/show.maphappy')).json();
-  expect('the editor starts, with the published show open', !!ed && ed.show.surfaces.length === published.surfaces.length && doc.querySelectorAll('#panel .item').length > 0);
+  const published = await (await fetch('demo-show/show.maphappy')).json();          // (in test mode the editor opens the demo show)
+  expect('the editor starts, with the published show open (the demo show, when testing)', !!ed && ed.show.surfaces.length === published.surfaces.length && doc.querySelectorAll('#panel .item').length > 0);
 
   // a clean show for the rest
   ed.newShow(); await frames(3);
