@@ -56,7 +56,12 @@ jobs:
           node web/tools/run-browser-test.mjs http://127.0.0.1:8765/tests/export-browser.html google-chrome
 
       - name: Test
-        run: xvfb-run -a -s "-screen 0 3840x1080x24" ctest --test-dir build --output-on-failure --timeout 120
+        # (a failed check is also shown as an annotation on the run's summary page, readable without opening the log)
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 3840x1080x24" ctest --test-dir build --output-on-failure --timeout 120 2>&1 | tee ctest.log || {
+            grep -E '^FAIL |\(Failed\)|\(Timeout\)|\(Subprocess|Exception|warning:|missing:' ctest.log | head -40 | sed 's/^/::error::/'
+            exit 1; }
 
   # Builds the app on Windows (FFmpeg through vcpkg) and runs the unit tests, which need no graphics card.
   windows:
